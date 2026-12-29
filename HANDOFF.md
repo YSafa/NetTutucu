@@ -10,7 +10,7 @@ _Son güncelleme: 2026-12-29_
 - Kullanıcı kendi imza anahtarını oluşturdu ve yedekledi. Gerçek telefonda kurulum, üstüne güncelleme, klavye, tema, yedek kaydetme ve paylaşma sorunsuz.
 - Grafikte seçili denemeye yeniden dokununca bilgiler kapanıyor. `flutter analyze` temiz, 224 test geçti.
 - Kullanıcının isteğiyle eski e-postası git geçmişinden silindi, temiz geçmişle yeni repo açıldı. Projede git adresi GitHub'ın gizli adresi.
-- Eski repo `NetTutucu-eski` (özel) ve yedek `C:\Projects\NetTutucu-eski-gecmis.bundle` HERKESE AÇILMAZ; silmek kullanıcının işi.
+- Eski repo `NetTutucu-eski` (özel) HERKESE AÇILMAZ. Kullanıcı GitHub sitesinden silecek; silinince bu satır ve `YAYIN.md` 6'daki not kaldırılır. Yerel yedek dosyası silindi.
 - Denenmedi: iPhone (Safari), web ile gerçek telefon arasında yedek taşıma.
 
 ## Sıradaki adım
