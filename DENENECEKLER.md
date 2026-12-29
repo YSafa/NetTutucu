@@ -12,7 +12,7 @@
 - [ ] Ana sayfa: son deneme, öncekinden fark ve son 3 ortalaması doğru mu? (3'ten az denemede "—")
 - [ ] Grafik: Toplam / Bölüm / Ders ve Net / Yüzde arasında geç; sayılar Geçmiş'tekiyle aynı mı?
 - [ ] Bir noktaya dokun: ad, tarih ve değer altta çıkıyor mu?
-- [ ] 10'dan çok denemede telefonda grafiği yana kaydır: Y ekseni yerinde kalıyor mu, rahat mı?
+- [ ] 10'dan çok denemede telefonda grafiği yana kaydır: Y ekseni yerinde kalıyor mu, rahat mı? (Emülatörde 14 denemeyle sorunsuz; gerçek telefonda denenmedi.)
 - [ ] Dokuz dersi birden aç (TYT): çizgi renkleri ayırt ediliyor mu? Açık ve koyu temada bak.
 - [ ] Tarayıcıda Grafik açıkken sayfayı yenile: yine Grafik açılmalı.
 
@@ -24,7 +24,7 @@ Kendi kayıtlarını silmeden denemek için gizli sekme veya başka port kullan 
 
 ## 6. adım: Kendi sınavın
 - [ ] Gerçek bir sınavını gir: bölümlü ve bölümsüz dersler, sıralama okları, ders silme rahat mı?
-- [ ] Telefonda klavyenin "İleri" tuşu kutuları sırayla geziyor mu, klavye bir şeyi örtüyor mu?
+- [x] Telefonda klavyenin "İleri" tuşu kutuları sırayla geziyor mu, klavye bir şeyi örtüyor mu?
 - [ ] Var olan bir adı yaz ("tyt" gibi), soru sayısına 0 yaz: uyarılar anlaşılır mı?
 - [ ] Bu sınava deneme ekle, sonra sınavı düzenle (ad, kural, soru sayısı, ders sil): eski denemenin
       neti Geçmiş'te aynı kalmalı; yeni deneme formu yeni dersleri göstermeli.
@@ -32,14 +32,14 @@ Kendi kayıtlarını silmeden denemek için gizli sekme veya başka port kullan 
 
 ## 6. adım: Ayarlar
 - [ ] Bir sınavın işaretini kaldır, geri koy: denemeleri yerinde mi?
-- [ ] Temayı Koyu yap, uygulamayı kapatıp aç: koyu mu? "Cihaz"da telefonun ayarını izliyor mu?
+- [x] Temayı Koyu yap, uygulamayı kapatıp aç: koyu mu? "Cihaz"da telefonun ayarını izliyor mu?
 
 ## 7. adım: Yedek indir
 - [ ] Önce bunu yap: Ayarlar > Yedek > "Yedek indir". Dosya `net-tutucu-2026-12-29.json` gibi bir adla iniyor mu?
 - [ ] "Son yedek" tarihi bugünü gösteriyor mu? Sayfayı yenileyince kalıyor mu?
-- [ ] Telefonda "Yedeği kaydet": yer soruyor mu, dosya orada mı?
-- [ ] Telefonda "Yedeği paylaş": Drive'a ve WhatsApp'ta kendine gönder. Dosya adı doğru mu?
-- [ ] Paylaşma penceresini bir şey seçmeden kapat: "Son yedek" değişmemeli.
+- [x] Telefonda "Yedeği kaydet": yer soruyor mu, dosya orada mı?
+- [x] Telefonda "Yedeği paylaş": Drive'a ve WhatsApp'ta kendine gönder. Dosya adı doğru mu?
+- [x] Paylaşma penceresini bir şey seçmeden kapat: "Son yedek" değişmemeli.
 
 ## 7. adım: Geri yükle
 Kendi kayıtlarına karışmasın diye önce gizli sekmede veya `--web-port 5199` ile dene.

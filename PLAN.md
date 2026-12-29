@@ -13,6 +13,7 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 - Farklı sınavlar aynı grafikte gösterilmez.
 - Grafik: X deneme adı, Y net veya yüzde, tarihe göre sıralı. Toplam, bölüm veya ders gösterilir; son 3 denemenin ortalaması yalnızca toplamda.
 - Net, yüzde ve yanlış kuralı denemenin kendi şablon kopyasından gelir. Kopyada dersi (bölümde derslerinden biri) olmayan deneme o çizgide 0 değil, boş kalır.
+- Grafikte seçili denemeye yeniden dokununca bilgileri kapanır (Geçmiş'teki satırlar gibi).
 - Y ekseni: toplam nette en az 20 netlik aralık; bölüm ve derste 0'dan en büyük soru sayısına; yüzdede 0-100. Eksi değer varsa aşağı uzar.
 - Geçersiz kayıtlı denemede net yerine "—" yazılır; ortalamaya, farka ve grafiğe katılmaz. Hiç okunamayan kayıt atlanır ama silinmez, sayısı Geçmiş'te yazar.
 - Ana sayfada 3'ten az geçerli deneme varsa ortalama yerine "—" yazar.

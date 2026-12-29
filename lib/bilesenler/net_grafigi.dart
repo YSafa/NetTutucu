@@ -280,7 +280,10 @@ class _NetGrafigiState extends State<NetGrafigi> {
     );
   }
 
-  void _sec(Deneme deneme) => setState(() => _secili = deneme.kimlik);
+  /// Denemenin bilgilerini gösterir; zaten gösteriliyorsa kapatır.
+  void _sec(Deneme deneme) => setState(
+    () => _secili = deneme.kimlik == _secili ? null : deneme.kimlik,
+  );
 
   LineChartData _cizim(
     List<List<double?>> degerler,

@@ -97,10 +97,11 @@ Telefonu USB ile bağla (Geliştirici seçenekleri > USB hata ayıklama açık) 
 & "$env:ANDROID_HOME\platform-tools\adb.exe" install build\app\outputs\flutter-apk\app-release.apk
 ```
 
-Uygulamada en az bir deneme olsun. Sonra sürüm numarası bir büyük APK alıp üstüne kur:
+Uygulamada en az bir deneme olsun. Sonra üstüne güncelle. Önce `pubspec.yaml` içindeki `version:`
+satırının `+`'dan sonraki sayısını bir artır (ör. `0.1.0+2`); **dağıttığın her APK'da bu sayı büyümeli**:
 
 ```powershell
-flutter build apk --release --build-number 2
+flutter build apk --release
 ```
 
 ```powershell
@@ -109,9 +110,6 @@ flutter build apk --release --build-number 2
 
 `Success` yazmalı, denemelerin yerinde durmalı. `INSTALL_FAILED_UPDATE_INCOMPATIBLE` çıkarsa kurulu
 olan başka anahtarla imzalıdır; yukarıdaki geçişi yap.
-
-Bundan sonra dağıttığın her APK'da `pubspec.yaml` içindeki `version: 0.1.0+1` satırının `+`'dan
-sonraki sayısı büyümeli. Bu denemede 2'yi kullandığın için sıradaki `+3`.
 
 ## 6. Repoyu herkese aç
 

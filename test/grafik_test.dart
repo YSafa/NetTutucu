@@ -214,6 +214,41 @@ void main() {
       expect(nokta(1).radius, greaterThan(nokta(0).radius));
     });
 
+    for (final (ad, adres) in [
+      ('grafik', Adresler.grafik),
+      ('ana sayfa', Adresler.anaIskelet),
+    ]) {
+      testWidgets('$ad: seçili denemeye yeniden dokununca bilgiler kapanır', (
+        tester,
+      ) async {
+        await uygulamayiAc(
+          tester,
+          telefon,
+          adres: adres,
+          denemeler: [
+            netli('1', 10, dakika: 1, kimlik: 'x'),
+            netli('2', 25, dakika: 2, kimlik: 'y'),
+          ],
+        );
+        const ipucu = 'Bilgilerini görmek için bir denemeye dokun.';
+
+        // Başka denemeye geçince kapanmaz, onun bilgileri gelir.
+        await dokun(tester, sutun('x'));
+        await dokun(tester, sutun('y'));
+        expect(bilgide('net 25'), findsOneWidget);
+        expect(find.text(ipucu), findsNothing);
+
+        await dokun(tester, sutun('y'));
+        expect(find.byKey(const ValueKey('grafik_bilgileri')), findsNothing);
+        expect(find.text(ipucu), findsOneWidget);
+        expect(cizim(tester).extraLinesData.verticalLines, isEmpty);
+
+        // Kapandıktan sonra yeniden açılabilir.
+        await dokun(tester, sutun('y'));
+        expect(bilgide('net 25'), findsOneWidget);
+      });
+    }
+
     testWidgets('aynı adlı denemeler ayrı nokta kalır', (tester) async {
       await uygulamayiAc(
         tester,

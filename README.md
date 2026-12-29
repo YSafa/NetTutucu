@@ -61,7 +61,7 @@ Yayın APK'sı kendi imza anahtarını ister: [YAYIN.md](YAYIN.md).
 
 ## Testler
 
-222 otomatik test var: net hesabı, sınav şablonları, kayıt ve yedek biçimi, ekranlar.
+224 otomatik test var: net hesabı, sınav şablonları, kayıt ve yedek biçimi, ekranlar.
 
 ```
 flutter analyze
@@ -77,4 +77,4 @@ exams. It turns the number of correct and wrong answers in each practice test in
 where wrong answers cancel out correct ones by each exam's own rule, and tracks progress in a table
 and a line chart. It ships with 11 exam templates, supports custom exams, and backs up to a single
 JSON file. There are no accounts and no server: records stay on the device. The interface is in
-Turkish. Run it with `flutter run -d chrome`; run the 222 tests with `flutter test`.
+Turkish. Run it with `flutter run -d chrome`; run the 224 tests with `flutter test`.

@@ -6,17 +6,20 @@ _Son güncelleme: 2026-12-29_
 
 ## Son oturumda yapılanlar
 - 8. adımın hazırlığı bitti: özgün simge, `key.properties`'ten okuyan imza ayarı, Pages için Actions dosyası, `README.md`, `YAYIN.md`. `lib/` değişmedi.
-- Yayınlanmadı: repo hâlâ özel, Pages kapalı, imza anahtarı yok, Actions hiç çalıştırılmadı.
+- Yayınlanmadı: repo hâlâ özel, Pages kapalı, Actions hiç çalıştırılmadı.
 - Git geçmişi tarandı: anahtar, şifre, gerçek deneme kaydı yok.
 - Kullanıcının isteğiyle okul e-postası bütün commit'lerden silindi (geçmiş yeniden yazıldı, zorla gönderildi); bu projede git adresi artık GitHub'ın gizli adresi.
 - Eski commit'ler GitHub'da numarasıyla göründüğü için temiz geçmiş yeni açılan `NetTutucu` reposuna gönderildi. Eskisi `NetTutucu-eski`: özel, HERKESE AÇILMAZ, silmek kullanıcının işi.
 - Eski geçmişin yedeği proje dışında: `C:\Projects\NetTutucu-eski-gecmis.bundle`. İçinde eski adres var, paylaşılmaz; kullanıcı isteyince siler.
-- `flutter analyze` temiz, 222 test geçti. Web derlemesi `/NetTutucu/` altından denendi: açılış, geri yükleme, sekmede yenileme.
+- `flutter analyze` temiz, 224 test geçti. Web derlemesi `/NetTutucu/` altından denendi: açılış, geri yükleme, sekmede yenileme.
 - Emülatörde: simge ve ad, geri yükleme, sürüm 1'in üstüne sürüm 2 kurulunca kayıtların kalması. İmza yolu geçici olarak hata ayıklama anahtarıyla denendi; o APK'lar silindi.
-- Denenmedi: gerçek telefon, gerçek anahtar, Actions'ın kendisi, WhatsApp, Drive'a gerçekten gönderme.
+- Kullanıcı kendi imza anahtarını oluşturdu ve yedekledi. 0.1.0+1 bu anahtarla imzalanıp gerçek telefona kuruldu; klavye, tema, yedek kaydetme ve paylaşma telefonda sorunsuz.
+- 0.1.0+2: grafikte seçili denemeye yeniden dokununca bilgiler kapanıyor. Emülatörde denendi.
+- Denenmedi: Actions'ın kendisi, web yedeğini telefona ve telefon yedeğini web'e yükleme (gerçek telefonla).
 
 ## Sıradaki adım
-- Kullanıcı `YAYIN.md`'yi sırayla yapacak; takıldığı adıma yardım et. Bitince `PLAN.md` 8. adımı işaretle.
+- 0.1.0+2'yi telefondaki +1'in üstüne kur (kullanıcı onaylayınca) ve kayıtların kaldığını doğrula: gerçek anahtarla ilk güncelleme denemesi.
+- Sonra `YAYIN.md` 6-7 (web). Kullanıcı sırayla yapacak; takıldığı adıma yardım et. Bitince `PLAN.md` 8. adımı işaretle.
 - `DENENECEKLER.md` sonuçlarına bak.
 
 ## Denenen ve işe yaramayanlar
