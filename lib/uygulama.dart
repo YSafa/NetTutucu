@@ -1,0 +1,49 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'ekranlar/ana_iskelet.dart';
+import 'ekranlar/deneme_ekle_ekrani.dart';
+import 'ekranlar/ilk_acilis_ekrani.dart';
+import 'ekranlar/kendi_sinavini_ekle_ekrani.dart';
+import 'tema/tema.dart';
+
+/// Menünün üstüne açılan ekranların adresleri.
+///
+/// Ekranlar bu adlarla açılır. Web'de adres çubuğunda da göründükleri için
+/// sayfa yenilendiğinde aynı ekran yeniden açılır.
+abstract final class Adresler {
+  static const anaIskelet = '/';
+  static const denemeEkle = '/deneme-ekle';
+  static const ilkAcilis = '/ilk-acilis';
+  static const kendiSinaviniEkle = '/kendi-sinavini-ekle';
+}
+
+/// Uygulamanın kökü: tema, dil ve ekran adresleri burada tanımlanır.
+class NetTutucuUygulamasi extends StatelessWidget {
+  const NetTutucuUygulamasi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Net Tutucu',
+      debugShowCheckedModeBanner: false,
+
+      // Açık/koyu seçimi şimdilik cihazın ayarını izler.
+      // Elle seçim 6. adımda Ayarlar ekranına eklenecek.
+      theme: acikTema,
+      darkTheme: koyuTema,
+      themeMode: ThemeMode.system,
+
+      // Geri düğmesi, takvim gibi hazır metinler Türkçe olsun.
+      locale: const Locale('tr'),
+      supportedLocales: const [Locale('tr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+
+      routes: {
+        Adresler.anaIskelet: (_) => const AnaIskelet(),
+        Adresler.denemeEkle: (_) => const DenemeEkleEkrani(),
+        Adresler.ilkAcilis: (_) => const IlkAcilisEkrani(),
+        Adresler.kendiSinaviniEkle: (_) => const KendiSinaviniEkleEkrani(),
+      },
+    );
+  }
+}

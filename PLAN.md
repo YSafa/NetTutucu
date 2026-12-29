@@ -1,0 +1,50 @@
+# Net Tutucu — Plan
+
+Deneme sınavlarının doğru/yanlış sayılarından net hesaplayan, geçmişi tablo ve çizgi grafikte
+gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
+
+## Kararlar
+- Hesap ve sunucu yok. Veri cihazda/tarayıcıda kalır; veritabanı paketi web'de de çalışmalı.
+- Sınavlar ekranlara gömülmez; her sınav bir şablon: ad, bölümler, dersler, soru sayıları, yanlış kuralı.
+- Kaydedilen deneme o anki şablonun kopyasını saklar; şablon değişince eski netler bozulmaz.
+- Farklı sınavlar aynı grafikte gösterilmez.
+- Grafik: X deneme adı, Y net, tarihe göre sıralı.
+
+## Şablonlar
+Yanlış kuralı: 4 = 4 yanlış 1 doğruyu götürür, 3 = 3 yanlış 1 doğruyu götürür, 0 = götürmez.
+
+| Sınav | Kural | Bölümler ve dersler (soru sayısı) |
+|---|---|---|
+| TYT | 4 | Türkçe 40 · **Sosyal:** Tarih 5, Coğrafya 5, Felsefe 5, Din/Ek Felsefe 5 · Matematik 40 · **Fen:** Fizik 7, Kimya 7, Biyoloji 6 |
+| AYT Sayısal | 4 | Matematik 40 · **Fen:** Fizik 14, Kimya 13, Biyoloji 13 |
+| AYT Eşit Ağırlık | 4 | Matematik 40 · **Edebiyat-Sosyal 1:** Edebiyat 24, Tarih-1 10, Coğrafya-1 6 |
+| AYT Sözel | 4 | **Edebiyat-Sosyal 1:** Edebiyat 24, Tarih-1 10, Coğrafya-1 6 · **Sosyal 2:** Tarih-2 11, Coğrafya-2 11, Felsefe Grubu 12, Din/Ek Felsefe 6 |
+| YDT | 4 | Yabancı Dil 80 |
+| LGS | 3 | **Sözel:** Türkçe 20, İnkılap 10, Din 10, Yabancı Dil 10 · **Sayısal:** Matematik 20, Fen 20 |
+| KPSS | 4 | **Genel Yetenek:** Türkçe 30, Matematik 30 · **Genel Kültür:** Tarih 27, Coğrafya 18, Vatandaşlık 9, Güncel 6 |
+| ALES | 4 | Sayısal 50 · Sözel 50 |
+| DGS | 4 | Sayısal 50 · Sözel 50 |
+| YDS | 0 | Yabancı Dil 80 |
+| YÖKDİL | 0 | Yabancı Dil 80 |
+
+## İş listesi
+Her adım ayrı oturumda yapılır.
+
+- [x] 1. İskelet: tema, boş ekranlar, geçişler
+- [ ] 2. Şablonlar, net hesabı ve otomatik testleri
+- [ ] 3. Deneme ekleme ve kalıcı kayıt
+- [ ] 4. Geçmiş: detay, düzenle, sil
+- [ ] 5. Grafik ve ana sayfa
+- [ ] 6. İlk açılış, kendi sınavını ekle, ayarlar
+- [ ] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
+- [ ] 8. Web'i GitHub Pages'e koyma, Android APK
+
+## Tasarım referansı
+`tasarim/code.zip` Figma Make çıktısıdır (React). Yalnızca görsel referanstır; ekranlar Dart ile
+yeniden yazılır. Tasarımla bu plan çelişirse **bu plan geçerlidir**. Bilinen farklar:
+
+- Tasarım hazır sınavların hepsinde yanlış kuralını 4 sayıyor; LGS 3, YDS ve YÖKDİL 0 olmalı.
+- Tasarımda ana sayfa grafiğinin X ekseninde tarih var; deneme adı olmalı.
+- Tasarım eski denemeleri güncel şablonla hesaplıyor; denemenin kendi şablon kopyası kullanılmalı.
+- KPSS'de tasarımdaki "Genel Bilgiler" dersinin adı "Güncel" olmalı.
+- Yanlış kuralı 0 olan sınavlarda tasarım "net" yerine "doğru sayısı" yazıyor.

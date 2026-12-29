@@ -1,0 +1,42 @@
+# Net Tutucu
+
+## Ne yapıyor
+Deneme sınavlarının doğru/yanlış sayılarından net hesaplar, geçmişi tablo ve çizgi grafikte gösterir.
+Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyasında.
+
+## Teknoloji
+- Flutter / Dart; hedefler Android ve web. Paket adı: `com.nettutucu.app`
+- `material_ui`: Material bileşenleri. `package:flutter/material.dart` kullanımdan kalktı, onu import etme.
+
+## Çalıştırma
+- Web: `flutter run -d chrome`
+- Android: `flutter emulators --launch net_tutucu_test`, sonra `flutter run -d emulator-5554`
+- Kontrol: `flutter analyze` ve `flutter test`
+- Derleme: `flutter build web`, `flutter build apk`
+
+## Klasör yapısı
+- `lib/main.dart`: giriş noktası; `lib/uygulama.dart`: tema, dil ve ekran adresleri
+- `lib/tema/`: renkler ve bileşen stilleri
+- `lib/ekranlar/`: her ekran ayrı dosyada; `ana_iskelet.dart` menüyü ve sekmeleri tutar
+- `lib/bilesenler/`: birden çok ekranda kullanılan parçalar
+- `test/`: otomatik testler
+- `tasarim/`: Figma Make çıktısı; yalnızca görsel referans, derlemeye girmez
+
+## Kurallar
+- Kodu Claude yazar, kullanıcı test eder. Koda açıklayıcı Türkçe yorum ekle.
+- `PLAN.md`'deki her adım ayrı oturum; istenen adımın dışına çıkma.
+- Sadece istenen yere dokun; ilgisiz kodu "iyileştirme".
+- Büyük işlerde önce sorularla netleştir, plan çıkar, onay al, sonra kod yaz.
+- Hata düzeltme ile refactor'u aynı adımda karıştırma.
+- Renkleri ekranlara elle yazma; `Theme.of(context).colorScheme` kullan.
+
+## Kalıcı kararlar
+- Ürün kararları `PLAN.md` "Kararlar" bölümünde; tasarımla çelişirse `PLAN.md` geçerli.
+- Geçişler Flutter'ın kendi Navigator'ı ile, adlı adreslerle — ek paket gerekmiyor, web'de sayfa yenilenince ekran korunuyor.
+- 1024 px ve üstünde sol menü, altında alt menü — tasarımdaki sınır.
+- Font projeye gömülü (`assets/fonts/`, OFL lisansı) — internetsiz de çalışsın.
+
+## Oturum kuralları
+- Oturum başında HANDOFF.md'yi oku.
+- "Bitirelim" denince HANDOFF.md'yi güncelle.
+- Yeni istek öncekinden bağımsızsa /clear öner.
