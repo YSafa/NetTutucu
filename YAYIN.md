@@ -115,10 +115,6 @@ olan başka anahtarla imzalıdır; yukarıdaki geçişi yap.
 
 Ücretsiz hesapta Pages yalnızca herkese açık repoda çalışır.
 
-`NetTutucu-eski` adlı ikinci bir repon var; içindeki eski commit'lerde okul e-postan yazıyor. **Onu
-hiçbir zaman herkese açma.** Gerek kalmayınca GitHub'da Settings > Delete ile silebilirsin. Aşağıdaki
-komut yalnızca temiz olan `NetTutucu`'yu açar.
-
 Repoda lisans dosyası yok: herkes kodu görebilir ama kullanma izni vermiş olmazsın. İzin vermek
 istersen sonradan eklenebilir.
 

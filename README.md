@@ -73,6 +73,9 @@ flutter run -d chrome --web-port 5123
 Tarayıcı kayıtları adrese ve porta bağlıdır; hep aynı portu kullan. Android için telefonu veya
 emülatörü bağlayıp `flutter run` yaz.
 
+> Telefonunda Releases'tan kurulmuş Net Tutucu varsa önce yedek al: `flutter run` imzası farklı olduğu
+> için onu kaldırır ve kayıtların silinir.
+
 Yayın APK'sı kendi imza anahtarını ister: [YAYIN.md](YAYIN.md).
 
 ## Testler

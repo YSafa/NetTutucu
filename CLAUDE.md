@@ -13,7 +13,8 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 
 ## Çalıştırma
 - Web: `flutter run -d chrome --web-port 5123` (tarayıcı kayıtları porta bağlı; port değişirse kayıtlar görünmez)
-- Android: `flutter emulators --launch net_tutucu_test`, sonra `flutter run -d emulator-5554`
+- Android: emülatör silindi (yer açmak için); gerekirse yeniden kurulur, bkz. `HANDOFF.md`.
+- Kullanıcının telefonunda `flutter run` ÇALIŞTIRMA: hata ayıklama imzası uyuşmayınca kurulu uygulamayı kendiliğinden kaldırır, kayıtlar silinir. Yalnızca imzalı APK, `adb install -r` ile (`YAYIN.md` 5).
 - Kontrol: `flutter analyze` ve `flutter test`
 - Derleme: `flutter build web --base-href /NetTutucu/` (PowerShell'den; Git Bash yolu bozuyor), `flutter build apk --release` (imza anahtarı ister, bkz. `YAYIN.md`)
 - Simge: `node tool/simge_uret.mjs` bütün simge dosyalarını yeniden yazar

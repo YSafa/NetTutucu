@@ -10,7 +10,7 @@ _Son güncelleme: 2026-12-29_
 - Kullanıcı kendi imza anahtarını oluşturdu ve yedekledi. Gerçek telefonda kurulum, üstüne güncelleme, klavye, tema, yedek kaydetme ve paylaşma sorunsuz.
 - Grafikte seçili denemeye yeniden dokununca bilgiler kapanıyor. `flutter analyze` temiz, 224 test geçti.
 - Kullanıcının isteğiyle eski e-postası git geçmişinden silindi, temiz geçmişle yeni repo açıldı. Projede git adresi GitHub'ın gizli adresi.
-- Eski repo `NetTutucu-eski` (özel) HERKESE AÇILMAZ. Kullanıcı GitHub sitesinden silecek; silinince bu satır ve `YAYIN.md` 6'daki not kaldırılır. Yerel yedek dosyası silindi.
+- Eski repo ve yerel yedeği silindi. Yer açmak için emülatör, sistem görüntüsü ve derleme dosyaları da silindi; ilk derleme uzun sürer.
 - Denenmedi: iPhone (Safari), web ile gerçek telefon arasında yedek taşıma.
 
 ## Sıradaki adım
@@ -18,6 +18,7 @@ _Son güncelleme: 2026-12-29_
 - Yeni sürüm çıkarma sırası: `YAYIN.md` 8.
 
 ## Denenen ve işe yaramayanlar
+- Emülatör yeniden gerekirse: `emulator` paketi, `android-36 google_apis x86_64` görüntüsü ve `net_tutucu_test` adlı AVD (yaklaşık 11 GB).
 - PowerShell'den `sdkmanager "system-images;android-36;..."` — `;` işaretini .bat ayırıcı sayıyor, görüntü hata vermeden kurulmuyor. `android.exe sdk install "system-images/android-36/google_apis/x86_64"` çalışıyor.
 - Emülatör ilk denemede pencereliyken açılmadan kapandı, neden kesin değil. `-no-window` ile sorunsuz çalıştı.
 - Emülatörde dosya seçici ilk açılışta birkaç saniye siyah ekran gösteriyor; çökme değil, bekle. Düğmeleri `uiautomator dump` ile adından bulmak, koordinat tahmin etmekten güvenilir.
@@ -34,6 +35,6 @@ _Son güncelleme: 2026-12-29_
 
 ## Açık sorular
 - Uygulama içindeki küçük marka simgesi (`bilesenler/marka.dart`) hâlâ hazır Material simgesi; yeni simgeyle aynı değil. İstenirse değişir.
-- Repoda lisans dosyası yok.
+- Lisans bilerek yok: kullanıcı kopyalanıp satılmasını istemediği için şimdilik MIT eklemedi.
 - İki web sekmesi aynı anda açıksa birinde eklenen deneme ötekinde yenileyince görünür; kayıt kaybolmaz.
 - Web'de indirmenin tamamlandığını tarayıcı bildirmiyor; indirme iptal edilse de "Son yedek" tarihi değişir.
