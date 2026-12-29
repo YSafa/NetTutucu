@@ -5,21 +5,23 @@ _Son güncelleme: 2026-12-29_
 `PLAN.md` 8. adım: Web'i GitHub Pages'e koyma, Android APK.
 
 ## Son oturumda yapılanlar
-- 7. adım bitti: yedek indir / kaydet / paylaş, özetli ve onaylı geri yükleme. Geri yükleme ilk açılış ekranında da var.
-- Yeni dosyalar: `modeller/yedek.dart` (biçim, denetim), `modeller/yukleme_plani.dart` (karşılaştırma), `veri/dosya_islemleri.dart`, `bilesenler/geri_yukleme.dart`.
-- Veritabanı sürümü 2'de kaldı: eklenenler (`ayarlar/sonYedek`, geçici `bekleyenYukleme`) eski kayıtları değiştirmiyor.
-- `flutter analyze` temiz, 222 test geçti. Web'de alınan yedek emülatörde, emülatörde alınan web'de yüklendi. Yayın APK'sı emülatörde denendi.
-- Denenmedi: gerçek telefon, WhatsApp, Drive'a gerçekten gönderme.
+- 8. adımın hazırlığı bitti: özgün simge, `key.properties`'ten okuyan imza ayarı, Pages için Actions dosyası, `README.md`, `YAYIN.md`. `lib/` değişmedi.
+- Yayınlanmadı: repo hâlâ özel, Pages kapalı, imza anahtarı yok, Actions hiç çalıştırılmadı.
+- Git geçmişi tarandı: anahtar, şifre, gerçek deneme kaydı yok. Bütün commit'lerde kullanıcının okul e-postası var; karar onun (`YAYIN.md` 6).
+- `flutter analyze` temiz, 222 test geçti. Web derlemesi `/NetTutucu/` altından denendi: açılış, geri yükleme, sekmede yenileme.
+- Emülatörde: simge ve ad, geri yükleme, sürüm 1'in üstüne sürüm 2 kurulunca kayıtların kalması. İmza yolu geçici olarak hata ayıklama anahtarıyla denendi; o APK'lar silindi.
+- Denenmedi: gerçek telefon, gerçek anahtar, Actions'ın kendisi, WhatsApp, Drive'a gerçekten gönderme.
 
 ## Sıradaki adım
-- Önce kullanıcının `DENENECEKLER.md` sonuçlarına bak.
-- 8. adım: repo herkese açık yapılmalı (aşağıda); `--base-href /NetTutucu/` ile derlenmeli.
-- Yayın APK'sı hâlâ hata ayıklama anahtarıyla imzalı (`android/app/build.gradle.kts`). Kalıcı imza anahtarı APK dağıtılmadan önce seçilmeli; sonradan değişirse güncelleme eski uygulamanın üstüne kurulmaz.
+- Kullanıcı `YAYIN.md`'yi sırayla yapacak; takıldığı adıma yardım et. Bitince `PLAN.md` 8. adımı işaretle.
+- `DENENECEKLER.md` sonuçlarına bak.
+- E-postanın geçmişten silinmesini isterse bu, repo açılmadan önce yapılmalı.
 
 ## Denenen ve işe yaramayanlar
 - PowerShell'den `sdkmanager "system-images;android-36;..."` — `;` işaretini .bat ayırıcı sayıyor, görüntü hata vermeden kurulmuyor. `android.exe sdk install "system-images/android-36/google_apis/x86_64"` çalışıyor.
 - Emülatör ilk denemede pencereliyken açılmadan kapandı, neden kesin değil. `-no-window` ile sorunsuz çalıştı.
-- Git Bash'te `flutter build web --base-href /NetTutucu/` — bash `/` ile başlayan değeri Windows yoluna çeviriyor. PowerShell'den çalıştır.
+- Emülatörde dosya seçici ilk açılışta birkaç saniye siyah ekran gösteriyor; çökme değil, bekle. Düğmeleri `uiautomator dump` ile adından bulmak, koordinat tahmin etmekten güvenilir.
+- `uiautomator` çıktısındaki metinler uygulamanın erişilebilirlik etiketleri; kayıtları ekran görüntüsü okumadan karşılaştırmaya yarıyor.
 - Tarayıcı testinde kutuya tıklayıp hemen yazmak — kutu odağı bir an sonra alıyor, yazı kayboluyor. Arada 1 sn bekle.
 - Tarayıcı paneli gizliyken canlandırmalar ağır ilerliyor, tıklamalar kaçıyor. Her tıklamadan sonra ekran görüntüsü almak kareleri ilerletiyor. Pencere küçülürse `resize_window` ile boyut ver.
 - Tarayıcı testinde dosya seçtirmek — tıklama işletim sisteminin penceresini açıyor. Sayfada `type=file` kutusunun `click`'i susturulup dosya `file_upload` ile verilirse çalışıyor.
@@ -31,6 +33,7 @@ _Son güncelleme: 2026-12-29_
 - Emülatörde `input keyevent 4` klavye kapalıyken geri tuşudur; formdan çıkış sorusunu açar.
 
 ## Açık sorular
-- Ücretsiz GitHub hesabında Pages özel repoda çalışmaz; 8. adımdan önce repo herkese açık yapılmalı.
+- Uygulama içindeki küçük marka simgesi (`bilesenler/marka.dart`) hâlâ hazır Material simgesi; yeni simgeyle aynı değil. İstenirse değişir.
+- Repoda lisans dosyası yok.
 - İki web sekmesi aynı anda açıksa birinde eklenen deneme ötekinde yenileyince görünür; kayıt kaybolmaz.
 - Web'de indirmenin tamamlandığını tarayıcı bildirmiyor; indirme iptal edilse de "Son yedek" tarihi değişir.

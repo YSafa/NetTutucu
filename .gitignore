@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# İmza anahtarı ve şifreleri. Depoya ASLA girmez.
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx

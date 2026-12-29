@@ -65,6 +65,7 @@ Her adım ayrı oturumda yapılır.
 - [x] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
   - Yedek yüklenirken her kayıt denetlensin; geçersiz olanlar yüklenmesin, kaç tanesinin neden atlandığı söylensin.
 - [ ] 8. Web'i GitHub Pages'e koyma, Android APK
+  - Hazırlık bitti (simge, imza ayarı, Actions dosyası, README). Kalan: kullanıcının `YAYIN.md` adımları.
 
 ## Tasarım referansı
 `tasarim/code.zip` Figma Make çıktısıdır (React). Yalnızca görsel referanstır; ekranlar Dart ile

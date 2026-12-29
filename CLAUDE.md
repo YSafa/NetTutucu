@@ -15,7 +15,8 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 - Web: `flutter run -d chrome --web-port 5123` (tarayıcı kayıtları porta bağlı; port değişirse kayıtlar görünmez)
 - Android: `flutter emulators --launch net_tutucu_test`, sonra `flutter run -d emulator-5554`
 - Kontrol: `flutter analyze` ve `flutter test`
-- Derleme: `flutter build web`, `flutter build apk`
+- Derleme: `flutter build web --base-href /NetTutucu/` (PowerShell'den; Git Bash yolu bozuyor), `flutter build apk --release` (imza anahtarı ister, bkz. `YAYIN.md`)
+- Simge: `node tool/simge_uret.mjs` bütün simge dosyalarını yeniden yazar
 
 ## Klasör yapısı
 - `lib/main.dart`: giriş noktası; `lib/uygulama.dart`: tema, dil ve ekran adresleri
@@ -25,7 +26,9 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 - `lib/ekranlar/`: her ekran ayrı dosyada; `ana_iskelet.dart` menüyü ve sekmeleri tutar
 - `lib/bilesenler/`: birden çok ekranda kullanılan parçalar
 - `test/`: otomatik testler
-- `DENENECEKLER.md`: kullanıcının elle deneyeceği maddeler
+- `DENENECEKLER.md`: kullanıcının elle deneyeceği maddeler; `YAYIN.md`: elle yapacağı yayın adımları
+- `tool/`: simge üreten betik; `ekran-goruntuleri/`: README görüntüleri (uydurma veriyle)
+- `.github/workflows/web-yayinla.yml`: Pages yayını, yalnızca elle başlatılır
 - `tasarim/`: Figma Make çıktısı; yalnızca görsel referans, derlemeye girmez
 
 ## Kurallar
@@ -53,6 +56,9 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 - 1024 px ve üstünde sol menü, altında alt menü — tasarımdaki sınır.
 - İlk açılışın ayrı işareti yok: `Depo.ilkAcilis`, görünen sınav olmamasıdır; adresler ona göre kurulur (`uygulama.dart`).
 - Sınavı bulunamayan denemenin sınavı, denemedeki kopyadan geri gelir (`Depo.ac`) — deneme görünmez olmasın.
+- `applicationId` (`com.nettutucu.app`) değiştirilmez — telefon başka uygulama sayar, kayıtlar eskisinde kalır.
+- Yayın derlemesi `android/key.properties` yoksa hatayla durur, hata ayıklama imzasına düşmez — o imzayla dağıtılan APK sonradan güncellenemez.
+- Anahtar ve şifreyi yalnızca kullanıcı oluşturur; Claude istemez, okumaz.
 - Font projeye gömülü (`assets/fonts/`, OFL lisansı) — internetsiz de çalışsın.
 
 ## Oturum kuralları

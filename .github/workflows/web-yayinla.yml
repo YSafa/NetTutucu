@@ -1,0 +1,58 @@
+# Web sürümünü GitHub Pages'e koyar: https://ysafa.github.io/NetTutucu/
+#
+# Yalnızca elle başlatılır (GitHub > Actions > "Web'i yayınla" > Run workflow);
+# kod göndermek siteyi değiştirmez. İlk yayından önce yapılacaklar: YAYIN.md
+name: Web'i yayınla
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Aynı anda tek yayın çalışır; süren yayın yarıda kesilmez.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    name: Test et ve derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Eylemler sürüm adıyla değil commit kimliğiyle çağrılır: ad sonradan
+      # başka bir koda çevrilse de burada çalışan kod değişmez.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.1 # bilgisayardakiyle aynı
+
+      # Paketler pubspec.lock'taki sürümlerden farklı olamaz.
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+
+      # Site alan adının kökünde değil, /NetTutucu/ altında açılır.
+      - run: flutter build web --release --base-href /NetTutucu/
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/web
+
+  yayinla:
+    name: Pages'e koy
+    needs: derle # test veya derleme başarısızsa yayın yapılmaz
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
