@@ -117,17 +117,34 @@ sonraki sayısı büyümeli. Bu denemede 2'yi kullandığın için sıradaki `+3
 
 Ücretsiz hesapta Pages yalnızca herkese açık repoda çalışır.
 
-**Önce karar ver, e-posta adresin:** Bütün commit'lerde okul e-postan yazıyor; repo açılınca herkes
-görebilir. Kod geçmişinde şifre, anahtar veya gerçek deneme kaydı bulunmadı. Seçenekler:
-
-- Sorun değilse bir şey yapma.
-- Eski commit'lerden de silinsin istiyorsan **repoyu açmadan önce** Claude'a söyle. Git geçmişini
-  yeniden yazmak gerekir; repo açıldıktan sonra yapılırsa adres kopyalarda kalabilir.
-- Yalnızca bundan sonraki commit'lerde GitHub'ın gizli adresi görünsün istiyorsan:
+**Önce temiz repoya geç.** Okul e-postan bütün commit'lerden silindi, yerine GitHub'ın gizli adresi
+geçti. Ama GitHub silinen eski commit'leri numarasıyla hâlâ gösteriyor, numaralar da reponun etkinlik
+kaydında duruyor. **Bu repo olduğu gibi açılırsa adres yine bulunabilir.** Çözüm: eski repo başka adla
+özel kalır, aynı adla açılan boş repoya yalnızca temiz geçmiş gönderilir.
 
 ```powershell
-$no = gh api user -q .id; git config user.email "$no+YSafa@users.noreply.github.com"
+gh repo rename NetTutucu-eski --repo YSafa/NetTutucu --yes
 ```
+
+```powershell
+gh repo create YSafa/NetTutucu --private
+```
+
+```powershell
+git remote set-url origin https://github.com/YSafa/NetTutucu.git
+```
+
+```powershell
+git push -u origin main
+```
+
+Eski commit'in yeni repoda olmadığını doğrula; hata (`No commit found`) vermeli:
+
+```powershell
+gh api repos/YSafa/NetTutucu/commits/3cee379a3f98c94b05379c08d4667e06961e4968
+```
+
+`NetTutucu-eski` reposunu **hiçbir zaman herkese açma**; işin bitince GitHub'da Settings > Delete ile silebilirsin.
 
 Repoda lisans dosyası yok: herkes kodu görebilir ama kullanma izni vermiş olmazsın. İzin vermek
 istersen sonradan eklenebilir.

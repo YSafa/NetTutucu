@@ -7,7 +7,9 @@ _Son güncelleme: 2026-12-29_
 ## Son oturumda yapılanlar
 - 8. adımın hazırlığı bitti: özgün simge, `key.properties`'ten okuyan imza ayarı, Pages için Actions dosyası, `README.md`, `YAYIN.md`. `lib/` değişmedi.
 - Yayınlanmadı: repo hâlâ özel, Pages kapalı, imza anahtarı yok, Actions hiç çalıştırılmadı.
-- Git geçmişi tarandı: anahtar, şifre, gerçek deneme kaydı yok. Bütün commit'lerde kullanıcının okul e-postası var; karar onun (`YAYIN.md` 6).
+- Git geçmişi tarandı: anahtar, şifre, gerçek deneme kaydı yok.
+- Kullanıcının isteğiyle okul e-postası bütün commit'lerden silindi (geçmiş yeniden yazıldı, zorla gönderildi); bu projede git adresi artık GitHub'ın gizli adresi.
+- Eski geçmişin yedeği proje dışında: `C:\Projects\NetTutucu-eski-gecmis.bundle`. İçinde eski adres var, paylaşılmaz; kullanıcı isteyince siler.
 - `flutter analyze` temiz, 222 test geçti. Web derlemesi `/NetTutucu/` altından denendi: açılış, geri yükleme, sekmede yenileme.
 - Emülatörde: simge ve ad, geri yükleme, sürüm 1'in üstüne sürüm 2 kurulunca kayıtların kalması. İmza yolu geçici olarak hata ayıklama anahtarıyla denendi; o APK'lar silindi.
 - Denenmedi: gerçek telefon, gerçek anahtar, Actions'ın kendisi, WhatsApp, Drive'a gerçekten gönderme.
@@ -15,7 +17,7 @@ _Son güncelleme: 2026-12-29_
 ## Sıradaki adım
 - Kullanıcı `YAYIN.md`'yi sırayla yapacak; takıldığı adıma yardım et. Bitince `PLAN.md` 8. adımı işaretle.
 - `DENENECEKLER.md` sonuçlarına bak.
-- E-postanın geçmişten silinmesini isterse bu, repo açılmadan önce yapılmalı.
+- REPOYU AÇMADAN ÖNCE temiz repoya geçilmeli (`YAYIN.md` 6): GitHub eski commit'leri numarasıyla hâlâ gösteriyor, okul e-postası oradan bulunabilir.
 
 ## Denenen ve işe yaramayanlar
 - PowerShell'den `sdkmanager "system-images;android-36;..."` — `;` işaretini .bat ayırıcı sayıyor, görüntü hata vermeden kurulmuyor. `android.exe sdk install "system-images/android-36/google_apis/x86_64"` çalışıyor.
