@@ -161,3 +161,23 @@ Siteyi yayından kaldırmak istersen (kayıtlar tarayıcılarda kalır):
 ```powershell
 gh api --method DELETE repos/YSafa/NetTutucu/pages
 ```
+
+## 8. Yeni sürüm çıkarma
+
+1. `pubspec.yaml` içindeki `version:` satırını büyüt; `+`'dan sonraki sayı da artmalı (ör. `0.2.0+3`).
+2. Değişiklikleri commit'leyip gönder. Siteyi 7. adımdaki `gh workflow run` komutuyla güncelle.
+3. APK'yı derle ve adını `net-tutucu.apk` yap. README'deki bağlantı bu ada bakar, değiştirme:
+
+```powershell
+flutter build apk --release
+```
+
+```powershell
+Copy-Item build\app\outputs\flutter-apk\app-release.apk build\net-tutucu.apk
+```
+
+4. GitHub'a koy; sürüm numarasını kendininkiyle değiştir:
+
+```powershell
+gh release create v0.2.0 build\net-tutucu.apk --title "Net Tutucu 0.2.0" --notes "Neler değişti"
+```

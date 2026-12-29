@@ -7,6 +7,22 @@ grafikte gösteren uygulama. Android'de ve tarayıcıda çalışır.
 
 Hesap açmak gerekmez, sunucusu yoktur: denemelerin yalnızca kendi cihazında durur.
 
+- **Tarayıcıda aç:** <https://ysafa.github.io/NetTutucu/>
+- **Android için indir:** [net-tutucu.apk](https://github.com/YSafa/NetTutucu/releases/latest/download/net-tutucu.apk) (yaklaşık 53 MB, Android 7 ve üstü)
+
+## Android'e kurma
+
+1. Yukarıdaki APK'yı telefonunda indirip aç.
+2. Telefon "bilinmeyen uygulama yükleme" izni isterse ver; kurduktan sonra izni kapatabilirsin.
+   Uygulama Play Store'dan gelmediği için Play Protect de uyarı gösterebilir.
+3. Yeni sürümü eskisini **kaldırmadan** üstüne kur. Kaldırırsan kayıtların silinir.
+
+Uygulama kendiliğinden güncellenmez; yeni sürümler [Releases](https://github.com/YSafa/NetTutucu/releases)
+sayfasında çıkar.
+
+> Kayıtların yalnızca o cihazda veya tarayıcıda durur. Tarayıcı verilerini temizlersen, uygulamayı
+> kaldırırsan veya telefonun bozulursa kaybolur. Arada bir Ayarlar > Yedek'ten yedek al.
+
 ## Ekran görüntüleri
 
 Görüntülerdeki denemeler uydurma örneklerdir.
@@ -77,4 +93,5 @@ exams. It turns the number of correct and wrong answers in each practice test in
 where wrong answers cancel out correct ones by each exam's own rule, and tracks progress in a table
 and a line chart. It ships with 11 exam templates, supports custom exams, and backs up to a single
 JSON file. There are no accounts and no server: records stay on the device. The interface is in
-Turkish. Run it with `flutter run -d chrome`; run the 224 tests with `flutter test`.
+Turkish. Try it at <https://ysafa.github.io/NetTutucu/> or download the Android APK from
+[Releases](https://github.com/YSafa/NetTutucu/releases). Run it with `flutter run -d chrome`; run the 224 tests with `flutter test`.
