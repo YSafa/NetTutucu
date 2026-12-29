@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:net_tutucu/modeller/deneme.dart';
+import 'package:net_tutucu/modeller/net_hesabi.dart';
+import 'package:net_tutucu/modeller/sinav_sablonu.dart';
 import 'package:net_tutucu/uygulama.dart';
 import 'package:net_tutucu/veri/depo.dart';
 import 'package:net_tutucu/veri/veritabani.dart';
@@ -10,13 +13,74 @@ Future<Depo> bosDepo() async => Depo.ac(
   await veritabaniniFabrikadanAc(newDatabaseFactoryMemory(), veritabaniAdi),
 );
 
-/// Uygulamayı verilen ekran boyutunda, boş kayıtlarla açar.
-Future<Depo> uygulamayiAc(WidgetTester tester, Size boyut) async {
+SinavSablonu sablon(String kimlik) =>
+    hazirSablonlar.firstWhere((sablon) => sablon.kimlik == kimlik);
+
+/// Hazır TYT'den farklı bir kopya: tek ders, 50 soru, 3 yanlış 1 doğru.
+const eskiTyt = SinavSablonu(
+  kimlik: 'tyt',
+  ad: 'TYT',
+  yanlisKurali: 3,
+  bolumler: [
+    Bolum('Türkçe', [Ders('tyt_turkce', 'Türkçe', 50)]),
+  ],
+);
+
+/// Kimliği [kimlik], o da yoksa adı olan deneme. Hepsi aynı gündedir;
+/// [dakika] eklenme sırasını belirler. [sayilar]: ders kimliği →
+/// (doğru, yanlış); verilmeyen dersler 0'dır.
+Deneme ornekDeneme(
+  String ad, {
+  String? kimlik,
+  SinavSablonu? kopya,
+  int dakika = 0,
+  String? yayin,
+  Map<String, (int, int)> sayilar = const {},
+}) {
+  final kullanilan = kopya ?? sablon('tyt');
+  return Deneme(
+    kimlik: kimlik ?? ad,
+    ad: ad,
+    yayin: yayin,
+    tarih: DateTime(2026, 12, 20),
+    eklenmeZamani: DateTime.utc(2026, 12, 20, 9, dakika),
+    sablon: kullanilan,
+    sonuclar: [
+      for (final ders in kullanilan.dersler)
+        DersSonucu(
+          ders,
+          dogru: sayilar[ders.kimlik]?.$1 ?? 0,
+          yanlis: sayilar[ders.kimlik]?.$2 ?? 0,
+        ),
+    ],
+  );
+}
+
+/// Uygulamayı verilen ekran boyutunda açar. [denemeler] önceden kaydedilir,
+/// [sinav] seçilir; [adres] verilirse web'de o adres yenilenmiş gibi açılır.
+Future<Depo> uygulamayiAc(
+  WidgetTester tester,
+  Size boyut, {
+  List<Deneme> denemeler = const [],
+  String? sinav,
+  String? adres,
+}) async {
+  if (adres != null) {
+    tester.platformDispatcher.defaultRouteNameTestValue = adres;
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+  }
   tester.view.physicalSize = boyut;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   // Veritabanı gerçek zamanda açılır; testin sahte saati onu bekletirdi.
-  final depo = (await tester.runAsync(bosDepo))!;
+  final depo = (await tester.runAsync(() async {
+    final depo = await bosDepo();
+    for (final deneme in denemeler) {
+      await depo.denemeKaydet(deneme);
+    }
+    if (sinav != null) await depo.sinavSec(sablon(sinav));
+    return depo;
+  }))!;
   await tester.pumpWidget(NetTutucuUygulamasi(depo: depo));
   await tester.pumpAndSettle();
   return depo;

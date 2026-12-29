@@ -62,3 +62,51 @@ const koyuRenkler = ColorScheme(
   outline: Color(0xFFC3BAAA),
   outlineVariant: Color(0xFF484438),
 );
+
+/// Grafikte ders ve bölüm çizgilerinin renkleri, şablondaki sırayla.
+///
+/// Tasarımdaki dokuz rengin bazıları renk körlüğünde birbirinden ayrılmıyordu;
+/// bu sekiz renk ve sıraları ayrılacak şekilde denetlendi. Sekizden sonraki
+/// çizgiler aynı renkleri kesikli çizgiyle kullanır.
+class GrafikRenkleri extends ThemeExtension<GrafikRenkleri> {
+  const GrafikRenkleri(this.cizgiler);
+
+  final List<Color> cizgiler;
+
+  Color renk(int sira) => cizgiler[sira % cizgiler.length];
+  bool kesikli(int sira) => sira >= cizgiler.length;
+
+  @override
+  GrafikRenkleri copyWith({List<Color>? cizgiler}) =>
+      GrafikRenkleri(cizgiler ?? this.cizgiler);
+
+  @override
+  GrafikRenkleri lerp(GrafikRenkleri? diger, double oran) => diger == null
+      ? this
+      : GrafikRenkleri([
+          for (final (sira, renk) in cizgiler.indexed)
+            Color.lerp(renk, diger.renk(sira), oran)!,
+        ]);
+}
+
+const acikGrafikRenkleri = GrafikRenkleri([
+  Color(0xFF257DE0), // mavi
+  Color(0xFFF47230), // turuncu
+  Color(0xFF00B894), // su yeşili
+  Color(0xFFF2A600), // sarı
+  Color(0xFFEE7FAC), // pembe
+  Color(0xFF008A17), // yeşil
+  Color(0xFF6A4CE2), // mor
+  Color(0xFFEC4647), // kırmızı
+]);
+
+const koyuGrafikRenkleri = GrafikRenkleri([
+  Color(0xFF338CED),
+  Color(0xFFE76624),
+  Color(0xFF00A888),
+  Color(0xFFD28E05),
+  Color(0xFFE24D8B),
+  Color(0xFF0AAC23),
+  Color(0xFF9887EF),
+  Color(0xFFEB6263),
+]);

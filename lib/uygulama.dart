@@ -8,12 +8,20 @@ import 'ekranlar/kendi_sinavini_ekle_ekrani.dart';
 import 'tema/tema.dart';
 import 'veri/depo.dart';
 
-/// Menünün üstüne açılan ekranların adresleri.
+/// Ekranların adresleri.
 ///
-/// Ekranlar bu adlarla açılır. Web'de adres çubuğunda da göründükleri için
-/// sayfa yenilendiğinde aynı ekran yeniden açılır.
+/// Web'de adres çubuğunda "#" işaretinden sonra görünürler
+/// (ör. .../NetTutucu/#/gecmis); sayfa yenilendiğinde aynı ekran açılır.
+/// "#" sonrası sunucuya gitmediği için GitHub Pages 404 vermez.
 abstract final class Adresler {
   static const anaIskelet = '/';
+
+  // Menüdeki öteki sekmeler. Ana sayfa sekmesinin adresi [anaIskelet]'tir.
+  static const gecmis = '/gecmis';
+  static const grafik = '/grafik';
+  static const ayarlar = '/ayarlar';
+
+  // Menünün üstüne açılan ekranlar.
   static const denemeEkle = '/deneme-ekle';
   static const ilkAcilis = '/ilk-acilis';
   static const kendiSinaviniEkle = '/kendi-sinavini-ekle';
@@ -23,6 +31,10 @@ abstract final class Adresler {
   static String denemeDuzenle(String kimlik) =>
       '$_denemeDuzenle?kimlik=$kimlik';
 }
+
+/// Menünün üstündeki bir ekran kapanınca menüye haber verir; açık sekmenin
+/// adresi o zaman yeniden yazılır (bkz. [AnaIskelet]).
+final rotaGozcusu = RouteObserver<ModalRoute<void>>();
 
 /// Uygulamanın kökü: tema, dil ve ekran adresleri burada tanımlanır.
 class NetTutucuUygulamasi extends StatelessWidget {
@@ -52,31 +64,57 @@ class NetTutucuUygulamasi extends StatelessWidget {
       supportedLocales: const [Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
 
-      routes: {
-        // Adresle birlikte bir sekme gönderildiyse menü o sekmede açılır.
-        Adresler.anaIskelet: (context) => AnaIskelet(
-          ilkSekme: ModalRoute.settingsOf(context)?.arguments as int? ?? 0,
-        ),
-        Adresler.denemeEkle: (_) => const DenemeEkleEkrani(),
-        Adresler.ilkAcilis: (_) => const IlkAcilisEkrani(),
-        Adresler.kendiSinaviniEkle: (_) => const KendiSinaviniEkleEkrani(),
-      },
-      // Yukarıdaki tabloda olmayan, içinde kimlik taşıyan adresler.
-      onGenerateRoute: (ayarlar) {
-        final adres = Uri.parse(ayarlar.name ?? '');
-        if (adres.path != Adresler._denemeDuzenle) return null;
-        return MaterialPageRoute<void>(
-          settings: ayarlar, // web'de adres çubuğunda görünsün
-          builder: (context) {
-            final deneme = DepoKapsami.oku(context)
-                .denemeBul(adres.queryParameters['kimlik']);
-            return deneme == null
-                ? const DenemeBulunamadiEkrani()
-                : DenemeEkleEkrani(duzenlenen: deneme);
-          },
-        );
-      },
+      navigatorObservers: [rotaGozcusu],
+      onGenerateRoute: _rotaOlustur,
+      onGenerateInitialRoutes: _ilkRotalar,
     );
+  }
+
+  /// Uygulama bir adresle açılınca (web'de sayfa yenilenince) kurulan ekranlar:
+  /// altta menü, adres bir formunsa üstünde o form.
+  static List<Route<void>> _ilkRotalar(String ilkAdres) {
+    final yol = Uri.tryParse(ilkAdres)?.path;
+    // Düzenleme Geçmiş'ten açılır; formdan çıkınca oraya dönülür.
+    final sekme = yol == Adresler._denemeDuzenle
+        ? AnaIskelet.gecmisSekmesi
+        : AnaIskelet.sekmeBul(yol) ?? 0;
+    final ustEkran = AnaIskelet.sekmeBul(yol) == null
+        ? _rotaOlustur(RouteSettings(name: ilkAdres))
+        : null;
+    return [
+      _iskeletRotasi(sekme),
+      ?ustEkran, // bilinmeyen adreste yoktur, Ana sayfa açılır
+    ];
+  }
+
+  /// Menülü ana ekran. Adı hangi sekme açık olursa olsun aynıdır; açık
+  /// sekmenin adresini ekranın kendisi yazar.
+  static Route<void> _iskeletRotasi(int sekme) => MaterialPageRoute<void>(
+    settings: const RouteSettings(name: Adresler.anaIskelet),
+    builder: (_) => AnaIskelet(ilkSekme: sekme),
+  );
+
+  static Route<void>? _rotaOlustur(RouteSettings ayarlar) {
+    final adres = Uri.tryParse(ayarlar.name ?? '');
+    final sekme = AnaIskelet.sekmeBul(adres?.path);
+    if (sekme != null) return _iskeletRotasi(sekme);
+
+    final WidgetBuilder? ekran = switch (adres?.path) {
+      Adresler.denemeEkle => (_) => const DenemeEkleEkrani(),
+      Adresler.ilkAcilis => (_) => const IlkAcilisEkrani(),
+      Adresler.kendiSinaviniEkle => (_) => const KendiSinaviniEkleEkrani(),
+      Adresler._denemeDuzenle => (context) {
+        final deneme = DepoKapsami.oku(context)
+            .denemeBul(adres!.queryParameters['kimlik']);
+        return deneme == null
+            ? const DenemeBulunamadiEkrani()
+            : DenemeEkleEkrani(duzenlenen: deneme);
+      },
+      _ => null,
+    };
+    if (ekran == null) return null;
+    // settings: adres web'de adres çubuğunda görünsün.
+    return MaterialPageRoute<void>(settings: ayarlar, builder: ekran);
   }
 }
 

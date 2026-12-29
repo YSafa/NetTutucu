@@ -9,7 +9,7 @@ import '../modeller/sinav_sablonu.dart';
 /// Açılışta her şeyi belleğe okur; değişiklikleri veritabanına yazar ve
 /// ekranlara haber verir.
 class Depo extends ChangeNotifier {
-  Depo._(this._db, this._seciliSablon, this._denemeler);
+  Depo._(this._db, this._seciliSablon, this._denemeler, this.okunamayanSayisi);
 
   static final _denemeKayitlari = stringMapStoreFactory.store('denemeler');
   static final _seciliSinavKaydi = StoreRef<String, String>('ayarlar')
@@ -18,6 +18,20 @@ class Depo extends ChangeNotifier {
   static Future<Depo> ac(Database db) async {
     final seciliKimlik = await _seciliSinavKaydi.get(db);
     final kayitlar = await _denemeKayitlari.find(db);
+
+    // Bozuk tek bir kayıt uygulamanın açılmasını engellemesin. Okunamayan
+    // kayıt silinmez; sayısı Geçmiş'te yazar.
+    final denemeler = <Deneme>[];
+    var okunamayan = 0;
+    for (final kayit in kayitlar) {
+      try {
+        denemeler.add(Deneme.kayittan(kayit.key, kayit.value));
+      } catch (hata, iz) {
+        okunamayan++;
+        debugPrint('Deneme okunamadı (${kayit.key}): $hata\n$iz');
+      }
+    }
+
     return Depo._(
       db,
       // Hiç seçim yapılmadıysa listenin ilk sınavı (TYT) gelir.
@@ -25,13 +39,17 @@ class Depo extends ChangeNotifier {
         (sablon) => sablon.kimlik == seciliKimlik,
         orElse: () => hazirSablonlar.first,
       ),
-      [for (final kayit in kayitlar) Deneme.kayittan(kayit.key, kayit.value)]
-        ..sort(Deneme.sirala),
+      denemeler..sort(Deneme.sirala),
+      okunamayan,
     );
   }
 
   final Database _db;
   final List<Deneme> _denemeler;
+
+  /// Açılışta okunamayıp atlanan kayıtların sayısı. Hangi sınava ait oldukları
+  /// bilinemeyebilir.
+  final int okunamayanSayisi;
 
   SinavSablonu _seciliSablon;
   SinavSablonu get seciliSablon => _seciliSablon;

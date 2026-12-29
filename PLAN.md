@@ -11,7 +11,11 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 - Net eksi olabilir; hesap yuvarlanmaz, yalnızca ekranda gösterirken yuvarlanır.
 - Kaydedilen deneme o anki şablonun kopyasını saklar; şablon değişince eski netler bozulmaz.
 - Farklı sınavlar aynı grafikte gösterilmez.
-- Grafik: X deneme adı, Y net, tarihe göre sıralı.
+- Grafik: X deneme adı, Y net veya yüzde, tarihe göre sıralı. Toplam, bölüm veya ders gösterilir; son 3 denemenin ortalaması yalnızca toplamda.
+- Net, yüzde ve yanlış kuralı denemenin kendi şablon kopyasından gelir. Kopyada dersi (bölümde derslerinden biri) olmayan deneme o çizgide 0 değil, boş kalır.
+- Y ekseni: toplam nette en az 20 netlik aralık; bölüm ve derste 0'dan en büyük soru sayısına; yüzdede 0-100. Eksi değer varsa aşağı uzar.
+- Geçersiz kayıtlı denemede net yerine "—" yazılır; ortalamaya, farka ve grafiğe katılmaz. Hiç okunamayan kayıt atlanır ama silinmez, sayısı Geçmiş'te yazar.
+- Ana sayfada 3'ten az geçerli deneme varsa ortalama yerine "—" yazar.
 - Deneme kimliği rastgele UUID; telefon ve web yedekleri birleşince çakışmaz.
 - Deneme tarihi saatsiz gün olarak saklanır (2026-12-29); aynı günküler eklenme zamanına göre sıralanır.
 - Geçmiş yalnızca üst çubukta seçili sınavın denemelerini gösterir. Form açıkken sınav değişmez.
@@ -45,10 +49,11 @@ Her adım ayrı oturumda yapılır.
 - [x] 3. Deneme ekleme ve kalıcı kayıt
   - Üst çubuğa sınav seçici: tüm hazır şablonları gösterir, son seçilen sınavı hatırlar
 - [x] 4. Geçmiş: detay, düzenle, sil
-- [ ] 5. Grafik ve ana sayfa
+- [x] 5. Grafik ve ana sayfa
 - [ ] 6. İlk açılış, kendi sınavını ekle, ayarlar
   - Sınav seçici yalnızca kullanıcının seçtiği sınavları gösterir
 - [ ] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
+  - Yedek yüklenirken her kayıt denetlensin; geçersiz olanlar yüklenmesin, kaç tanesinin neden atlandığı söylensin.
 - [ ] 8. Web'i GitHub Pages'e koyma, Android APK
 
 ## Tasarım referansı
@@ -60,4 +65,6 @@ yeniden yazılır. Tasarımla bu plan çelişirse **bu plan geçerlidir**. Bilin
 - Tasarım eski denemeleri güncel şablonla hesaplıyor; denemenin kendi şablon kopyası kullanılmalı.
 - KPSS'de tasarımdaki "Genel Bilgiler" dersinin adı "Güncel" olmalı.
 - Tasarımda yayın zorunlu; isteğe bağlı olmalı.
+- Tasarımın dokuz çizgi renginin bazıları renk körlüğünde ayrılmıyor; yerine denetlenmiş sekiz renk var, dokuzuncu ders kesikli çizgi.
+- Tasarımda ana sayfada "Son denemeler" listesi var; istenmedi.
 - Yanlış kuralı 0 olan sınavlarda tasarım "net" yerine "doğru sayısı" yazıyor.

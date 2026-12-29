@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bilesenler/sayfa.dart';
 import '../uygulama.dart';
-import 'ana_iskelet.dart';
 
 /// Düzenleme adresindeki deneme silinmişse veya hiç yoksa gösterilir
 /// (ör. eski bir adres yer imlerinden açıldı).
@@ -22,9 +21,8 @@ class DenemeBulunamadiEkrani extends StatelessWidget {
             // değiştirilir.
             onPressed: () => Navigator.pushNamedAndRemoveUntil(
               context,
-              Adresler.anaIskelet,
+              Adresler.gecmis,
               (_) => false,
-              arguments: AnaIskelet.gecmisSekmesi,
             ),
             icon: const Icon(Icons.history),
             label: const Text('Geçmiş\'e dön'),

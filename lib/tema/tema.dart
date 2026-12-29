@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'renkler.dart';
 
-final acikTema = _temaOlustur(acikRenkler);
-final koyuTema = _temaOlustur(koyuRenkler);
+final acikTema = _temaOlustur(acikRenkler, acikGrafikRenkleri);
+final koyuTema = _temaOlustur(koyuRenkler, koyuGrafikRenkleri);
 
 /// Verilen renklerle temayı kurar. Kart, düğme ve menülerin ortak görünümü
 /// burada belirlenir; ekranlar bunları tekrar tekrar ayarlamaz.
-ThemeData _temaOlustur(ColorScheme renkler) {
+ThemeData _temaOlustur(ColorScheme renkler, GrafikRenkleri grafikRenkleri) {
   const kalin = TextStyle(
     fontFamily: 'PlusJakartaSans',
     fontSize: 14,
@@ -19,6 +19,7 @@ ThemeData _temaOlustur(ColorScheme renkler) {
 
   return ThemeData(
     colorScheme: renkler,
+    extensions: [grafikRenkleri],
     fontFamily: 'PlusJakartaSans',
     scaffoldBackgroundColor: renkler.surfaceContainerLow,
 

@@ -86,12 +86,11 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
   late final SinavSablonu _sablon =
       _duzenlenen?.sablon ?? DepoKapsami.oku(context).seciliSablon;
   late final Map<String, _DersGirdisi> _girdiler = {
-    for (final sonuc
-        in _duzenlenen?.sonuclar ??
-            [
-              for (final ders in _sablon.dersler)
-                DersSonucu(ders, dogru: 0, yanlis: 0),
-            ])
+    // Önce bütün dersler boş kutuyla gelir: yeni denemede hiçbirinin, bozuk
+    // bir kayıtta bazılarının sonucu yoktur. Kayıtlı sonuçlar üstüne yazılır.
+    for (final ders in _sablon.dersler)
+      ders.kimlik: _DersGirdisi(DersSonucu(ders, dogru: 0, yanlis: 0)),
+    for (final sonuc in _duzenlenen?.sonuclar ?? const <DersSonucu>[])
       sonuc.ders.kimlik: _DersGirdisi(sonuc),
   };
 

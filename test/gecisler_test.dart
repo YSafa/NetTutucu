@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:net_tutucu/uygulama.dart';
 
 import 'yardimci.dart';
 
@@ -65,5 +67,89 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text(anaSayfa), findsOneWidget);
+  });
+
+  group('web adresi', () {
+    const telefon = Size(360, 740);
+
+    /// Tarayıcıya bildirilen adresleri toplar; sonuncusu adres çubuğundadır.
+    List<String> adresleriDinle(WidgetTester tester) {
+      final adresler = <String>[];
+      final kanal = tester.binding.defaultBinaryMessenger;
+      kanal.setMockMethodCallHandler(SystemChannels.navigation, (cagri) async {
+        if (cagri.method == 'routeInformationUpdated') {
+          adresler.add((cagri.arguments as Map)['uri'] as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => kanal.setMockMethodCallHandler(SystemChannels.navigation, null),
+      );
+      return adresler;
+    }
+
+    const sekmeAdresleri = {
+      'Geçmiş': Adresler.gecmis,
+      'Grafik': Adresler.grafik,
+      'Ayarlar': Adresler.ayarlar,
+      'Ana sayfa': Adresler.anaIskelet,
+    };
+
+    testWidgets('açık sekme adrese yazılır', (tester) async {
+      final adresler = adresleriDinle(tester);
+      await uygulamayiAc(tester, telefon);
+      expect(adresler.last, '/');
+      for (final MapEntry(key: sekme, value: adres) in sekmeAdresleri.entries) {
+        await dokun(
+          tester,
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(sekme),
+          ),
+        );
+        expect(adresler.last, adres);
+      }
+    });
+
+    for (final MapEntry(key: sekme, value: adres) in sekmeAdresleri.entries) {
+      testWidgets('yenilenince aynı sekme açılır: $sekme', (tester) async {
+        final adresler = adresleriDinle(tester);
+        await uygulamayiAc(tester, telefon, adres: adres);
+        expect(find.text(aciklamalar[sekme]!), findsOneWidget);
+        expect(adresler.last, adres);
+      });
+    }
+
+    testWidgets('formda formun, çıkınca sekmenin adresi yazar', (tester) async {
+      final adresler = adresleriDinle(tester);
+      await uygulamayiAc(tester, telefon, adres: Adresler.gecmis);
+      await dokun(tester, find.text('Deneme ekle'));
+      expect(adresler.last, Adresler.denemeEkle);
+      await dokun(tester, find.byType(BackButton));
+      expect(adresler.last, Adresler.gecmis);
+    });
+
+    testWidgets('düzenleme formu yenilenip kapatılınca Geçmiş açılır', (
+      tester,
+    ) async {
+      final adresler = adresleriDinle(tester);
+      final adres = Adresler.denemeDuzenle('d1');
+      await uygulamayiAc(
+        tester,
+        telefon,
+        adres: adres,
+        denemeler: [ornekDeneme('Deneme', kimlik: 'd1')],
+      );
+      expect(find.text('Denemeyi düzenle'), findsOneWidget);
+      expect(adresler.last, adres);
+      await dokun(tester, find.byType(BackButton));
+      expect(find.text(aciklamalar['Geçmiş']!), findsOneWidget);
+      expect(adresler.last, Adresler.gecmis);
+    });
+
+    testWidgets('bilinmeyen adreste Ana sayfa açılır', (tester) async {
+      await uygulamayiAc(tester, telefon, adres: '/yok');
+      expect(find.text(anaSayfa), findsOneWidget);
+    });
   });
 }

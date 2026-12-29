@@ -7,6 +7,7 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 ## Teknoloji
 - Flutter / Dart; hedefler Android ve web. Paket adı: `com.nettutucu.app`
 - `material_ui`: Material bileşenleri. `package:flutter/material.dart` kullanımdan kalktı, onu import etme.
+- `fl_chart`: çizgi grafik.
 - `sembast` / `sembast_web`: veritabanı (Android'de dosya, web'de IndexedDB). `path_provider`, `web`: yardımcı.
 
 ## Çalıştırma
@@ -18,7 +19,7 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 ## Klasör yapısı
 - `lib/main.dart`: giriş noktası; `lib/uygulama.dart`: tema, dil ve ekran adresleri
 - `lib/tema/`: renkler ve bileşen stilleri
-- `lib/modeller/`: sınav şablonları ve net hesabı; ekranlardan bağımsız
+- `lib/modeller/`: sınav şablonları, net, grafik ve özet hesapları; ekranlardan bağımsız
 - `lib/veri/`: veritabanı, `Depo` (denemeler ve seçili sınav) ve kimlik üretimi
 - `lib/ekranlar/`: her ekran ayrı dosyada; `ana_iskelet.dart` menüyü ve sekmeleri tutar
 - `lib/bilesenler/`: birden çok ekranda kullanılan parçalar
@@ -37,6 +38,11 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 ## Kalıcı kararlar
 - Ürün kararları `PLAN.md` "Kararlar" bölümünde; tasarımla çelişirse `PLAN.md` geçerli.
 - Geçişler Flutter'ın kendi Navigator'ı ile, adlı adreslerle — ek paket gerekmiyor, web'de sayfa yenilenince ekran korunuyor. Kimlik taşıyan adres (`/deneme-duzenle?kimlik=...`) `onGenerateRoute` içinde.
+- Açık sekme adreste (`#/gecmis`), Navigator'da menünün adı hep `/`; sekme adresini `AnaIskelet` yazar — sekme değişince ekranların durumu kaybolmuyor.
+- Adresler "#" biçiminde kalır — GitHub Pages'te sayfa yenilenince 404 çıkmasın.
+- Bölümlerin kimliği yok; grafikte derslerinin kimlikleriyle tanınır — kayıt biçimi değişmedi.
+- `Deneme.toplamNet` ve `netBul` geçersiz denemede null döner; ekranda `netYaz` "—" yazar.
+- Grafiği fl_chart çizer; eksen yazıları, kaydırma ve dokunma bizim (`net_grafigi.dart`) — Y ekseni kayarken sabit kalıyor.
 - Veritabanı sembast — kod üretimi ve GitHub Pages'te ek dosya/başlık gerektirmiyor, iç içe kaydı doğrudan saklıyor.
 - Kayıt biçimi değişirse `veritabaniSurumu` artırılır ve `_yukselt` eski kayıtları çevirir; sürüm 1 testi değiştirilmez.
 - Veritabanı adı `net_tutucu` değiştirilmez — GitHub Pages'teki projeler tarayıcı deposunu paylaşıyor.

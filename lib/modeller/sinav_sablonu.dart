@@ -72,15 +72,23 @@ class SinavSablonu {
     'bolumler': [for (final bolum in bolumler) bolum.kaydaCevir()],
   };
 
-  factory SinavSablonu.kayittan(Map kayit) => SinavSablonu(
-    kimlik: kayit['kimlik'] as String,
-    ad: kayit['ad'] as String,
-    yanlisKurali: kayit['yanlisKurali'] as int,
-    bolumler: [
-      for (final bolum in kayit['bolumler'] as List)
-        Bolum.kayittan(bolum as Map),
-    ],
-  );
+  factory SinavSablonu.kayittan(Map kayit) {
+    final yanlisKurali = kayit['yanlisKurali'] as int;
+    // Yukarıdaki assert yayınlanan uygulamada çalışmaz; bozuk kayıt burada
+    // yakalanmazsa yanlışlar neti artırırdı.
+    if (yanlisKurali < 0) {
+      throw FormatException('Yanlış kuralı eksi olamaz: $yanlisKurali');
+    }
+    return SinavSablonu(
+      kimlik: kayit['kimlik'] as String,
+      ad: kayit['ad'] as String,
+      yanlisKurali: yanlisKurali,
+      bolumler: [
+        for (final bolum in kayit['bolumler'] as List)
+          Bolum.kayittan(bolum as Map),
+      ],
+    );
+  }
 }
 
 /// Uygulamayla gelen sınavlar. Kaynak: PLAN.md "Şablonlar" tablosu.

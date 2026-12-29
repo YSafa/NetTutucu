@@ -5,6 +5,7 @@ import '../bilesenler/deneme_ekle_dugmesi.dart';
 import '../bilesenler/sayfa.dart';
 import '../modeller/deneme.dart';
 import '../modeller/net_hesabi.dart';
+import '../modeller/sinav_sablonu.dart';
 import '../uygulama.dart';
 import '../veri/depo.dart';
 
@@ -104,52 +105,67 @@ class _GecmisEkraniState extends State<GecmisEkrani> {
       baslik: 'Geçmiş',
       aciklama: 'Denemelerini incele ve ders sonuçlarına ulaş.',
       dugmeler: const [DenemeEkleDugmesi()],
-      icerik: Card(
-        clipBehavior: Clip.antiAlias,
-        child: denemeler.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 48,
-                ),
-                child: Text(
-                  'Kayıtlı ${depo.seciliSablon.ad} denemen yok.',
-                  textAlign: TextAlign.center,
-                ),
-              )
-            : LayoutBuilder(
-                builder: (_, sinirlar) {
-                  // Yer varsa sütunlu tablo, telefonda iki satırlık özet.
-                  final genis = sinirlar.maxWidth >= 640;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (genis) _TabloBasligi(netBirimi(depo.seciliSablon)),
-                      for (final (sira, deneme) in denemeler.indexed) ...[
-                        if (genis || sira > 0) const Divider(height: 1),
-                        _DenemeSatiri(
-                          key: ValueKey(deneme.kimlik),
+      icerik: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          if (depo.okunamayanSayisi > 0)
+            Text(
+              '${depo.okunamayanSayisi} kayıt okunamadı, silinmedi.',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          _liste(depo, denemeler),
+        ],
+      ),
+    );
+  }
+
+  Widget _liste(Depo depo, List<Deneme> denemeler) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: denemeler.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 48),
+              child: Text(
+                'Kayıtlı ${depo.seciliSablon.ad} denemen yok.',
+                textAlign: TextAlign.center,
+              ),
+            )
+          : LayoutBuilder(
+              builder: (_, sinirlar) {
+                // Yer varsa sütunlu tablo, telefonda iki satırlık özet.
+                final genis = sinirlar.maxWidth >= 640;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (genis) _TabloBasligi(netBirimi(depo.seciliSablon)),
+                    for (final (sira, deneme) in denemeler.indexed) ...[
+                      if (genis || sira > 0) const Divider(height: 1),
+                      _DenemeSatiri(
+                        key: ValueKey(deneme.kimlik),
+                        deneme: deneme,
+                        genis: genis,
+                        acik: deneme.kimlik == _acik,
+                        dokunuldu: () => setState(
+                          () => _acik = deneme.kimlik == _acik
+                              ? null
+                              : deneme.kimlik,
+                        ),
+                      ),
+                      if (deneme.kimlik == _acik)
+                        _Detay(
                           deneme: deneme,
                           genis: genis,
-                          acik: deneme.kimlik == _acik,
-                          dokunuldu: () => setState(
-                            () => _acik = deneme.kimlik == _acik
-                                ? null
-                                : deneme.kimlik,
-                          ),
+                          sil: () => _sil(deneme),
                         ),
-                        if (deneme.kimlik == _acik)
-                          _Detay(
-                            deneme: deneme,
-                            genis: genis,
-                            sil: () => _sil(deneme),
-                          ),
-                      ],
                     ],
-                  );
-                },
-              ),
-      ),
+                  ],
+                );
+              },
+            ),
     );
   }
 }
@@ -377,27 +393,45 @@ class _Detay extends StatelessWidget {
       for (final sonuc in deneme.sonuclar) sonuc.ders.kimlik: sonuc,
     };
     for (final bolum in deneme.sablon.bolumler) {
-      final dersler = [
-        for (final ders in bolum.dersler) sonuclar[ders.kimlik]!,
-      ];
-      yield _satir(bolum.ad, dersler, bolumCizgisi: renkler.outlineVariant);
-      if (dersler.length == 1 && dersler.single.ders.ad == bolum.ad) continue;
-      for (final sonuc in dersler) {
-        yield _satir(sonuc.ders.ad, [sonuc]);
+      yield _satir(
+        bolum.ad,
+        bolum.dersler,
+        sonuclar,
+        bolumCizgisi: renkler.outlineVariant,
+      );
+      if (bolum.dersler.length == 1 && bolum.dersler.single.ad == bolum.ad) {
+        continue;
+      }
+      for (final ders in bolum.dersler) {
+        yield _satir(ders.ad, [ders], sonuclar);
       }
     }
   }
 
   /// Verilen derslerin toplamını gösteren satır. [bolumCizgisi] verilirse
   /// bölüm satırıdır: üstüne çizgi çekilir, kalın yazılır.
-  TableRow _satir(String ad, List<DersSonucu> dersler, {Color? bolumCizgisi}) {
+  TableRow _satir(
+    String ad,
+    List<Ders> dersler,
+    Map<String, DersSonucu> sonuclar, {
+    Color? bolumCizgisi,
+  }) {
     final bolum = bolumCizgisi != null;
     final stil = TextStyle(
       fontWeight: bolum ? FontWeight.w800 : FontWeight.w500,
     );
-    int topla(int Function(DersSonucu) sayi) =>
-        dersler.fold(0, (toplam, sonuc) => toplam + sayi(sonuc));
-    final net = netHesapla(dersler, yanlisKurali: deneme.sablon.yanlisKurali);
+    // Kayıtta sayısı eksik ders varsa toplam da bilinemez.
+    String topla(int Function(DersSonucu) sayi) {
+      var toplam = 0;
+      for (final ders in dersler) {
+        final sonuc = sonuclar[ders.kimlik];
+        if (sonuc == null) return '—';
+        toplam += sayi(sonuc);
+      }
+      return '$toplam';
+    }
+
+    final net = deneme.netBul(dersler.map((ders) => ders.kimlik));
 
     return TableRow(
       decoration: bolum
@@ -412,9 +446,10 @@ class _Detay extends StatelessWidget {
           child: Text(ad, style: stil),
         ),
         for (final metin in [
-          '${topla((sonuc) => sonuc.dogru)}',
-          '${topla((sonuc) => sonuc.yanlis)}',
-          '${topla((sonuc) => sonuc.bos)}',
+          topla((sonuc) => sonuc.dogru),
+          topla((sonuc) => sonuc.yanlis),
+          // Net geçersizse boş sayısı da anlamsızdır (eksi çıkabilir).
+          net == null ? '—' : topla((sonuc) => sonuc.bos),
           netYaz(net),
         ])
           Text(metin, textAlign: TextAlign.end, style: stil),

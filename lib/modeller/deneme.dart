@@ -34,10 +34,31 @@ class Deneme {
 
   /// Şablonun deneme kaydedildiği andaki kopyası.
   final SinavSablonu sablon;
+
+  /// Ders sonuçları. Kayıtta sayısı eksik veya bozuk olan ders burada yer
+  /// almaz; böyle bir deneme geçersiz sayılır.
   final List<DersSonucu> sonuclar;
 
-  double get toplamNet =>
-      netHesapla(sonuclar, yanlisKurali: sablon.yanlisKurali);
+  /// Bütün derslerin neti; deneme geçersizse null (ekranda "—" yazılır).
+  double? get toplamNet => netBul(sablon.dersler.map((ders) => ders.kimlik));
+
+  /// Kimlikleri verilen derslerin toplam neti. Derslerden birinin sonucu
+  /// yoksa veya sayıları geçersizse null; eksik sayıdan net uydurulmaz.
+  double? netBul(Iterable<String> dersKimlikleri) {
+    final bulunan = {for (final sonuc in sonuclar) sonuc.ders.kimlik: sonuc};
+    final secilen = <DersSonucu>[];
+    for (final kimlik in dersKimlikleri) {
+      final sonuc = bulunan[kimlik];
+      if (sonuc == null) return null;
+      secilen.add(sonuc);
+    }
+    if (secilen.isEmpty) return null;
+    try {
+      return netHesapla(secilen, yanlisKurali: sablon.yanlisKurali);
+    } on GecersizSonucHatasi {
+      return null;
+    }
+  }
 
   /// Eskiden yeniye sıralar: önce tarih, aynı günse eklenme zamanı.
   /// O da aynıysa kimlik; böylece silinip geri alınan deneme hep aynı yere
@@ -67,9 +88,11 @@ class Deneme {
     },
   };
 
+  /// Adı, tarihi veya şablonu okunamayan kayıtta hata verir. Yalnızca ders
+  /// sayıları bozuksa deneme yine açılır, ama geçersiz sayılır.
   factory Deneme.kayittan(String kimlik, Map<String, Object?> kayit) {
     final sablon = SinavSablonu.kayittan(kayit['sablon'] as Map);
-    final sonuclar = kayit['sonuclar'] as Map;
+    final sonuclar = kayit['sonuclar'];
     return Deneme(
       kimlik: kimlik,
       ad: kayit['ad'] as String,
@@ -79,12 +102,18 @@ class Deneme {
       sablon: sablon,
       sonuclar: [
         for (final ders in sablon.dersler)
-          DersSonucu(
-            ders,
-            dogru: (sonuclar[ders.kimlik] as Map)['dogru'] as int,
-            yanlis: (sonuclar[ders.kimlik] as Map)['yanlis'] as int,
-          ),
+          ?_sonucOku(ders, sonuclar is Map ? sonuclar[ders.kimlik] : null),
       ],
     );
   }
+
+  /// Dersin kayıttaki sayıları; eksikse veya sayı değilse null.
+  static DersSonucu? _sonucOku(Ders ders, Object? kayit) => switch (kayit) {
+    {'dogru': final int dogru, 'yanlis': final int yanlis} => DersSonucu(
+      ders,
+      dogru: dogru,
+      yanlis: yanlis,
+    ),
+    _ => null,
+  };
 }
