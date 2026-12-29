@@ -14,12 +14,11 @@ _Son güncelleme: 2026-12-29_
 - `flutter analyze` temiz, 224 test geçti. Web derlemesi `/NetTutucu/` altından denendi: açılış, geri yükleme, sekmede yenileme.
 - Emülatörde: simge ve ad, geri yükleme, sürüm 1'in üstüne sürüm 2 kurulunca kayıtların kalması. İmza yolu geçici olarak hata ayıklama anahtarıyla denendi; o APK'lar silindi.
 - Kullanıcı kendi imza anahtarını oluşturdu ve yedekledi. 0.1.0+1 bu anahtarla imzalanıp gerçek telefona kuruldu; klavye, tema, yedek kaydetme ve paylaşma telefonda sorunsuz.
-- 0.1.0+2: grafikte seçili denemeye yeniden dokununca bilgiler kapanıyor. Emülatörde denendi.
+- 0.1.0+2: grafikte seçili denemeye yeniden dokununca bilgiler kapanıyor. Telefonda +1'in üstüne kuruldu, kayıtlar yerinde kaldı (kullanıcı doğruladı). `YAYIN.md` 1-5 bitti.
 - Denenmedi: Actions'ın kendisi, web yedeğini telefona ve telefon yedeğini web'e yükleme (gerçek telefonla).
 
 ## Sıradaki adım
-- 0.1.0+2'yi telefondaki +1'in üstüne kur (kullanıcı onaylayınca) ve kayıtların kaldığını doğrula: gerçek anahtarla ilk güncelleme denemesi.
-- Sonra `YAYIN.md` 6-7 (web). Kullanıcı sırayla yapacak; takıldığı adıma yardım et. Bitince `PLAN.md` 8. adımı işaretle.
+- `YAYIN.md` 6-7 (web): repoyu açma ve siteyi yayınlama. Kullanıcı sırayla yapacak; takıldığı adıma yardım et. Bitince `PLAN.md` 8. adımı işaretle.
 - `DENENECEKLER.md` sonuçlarına bak.
 
 ## Denenen ve işe yaramayanlar
