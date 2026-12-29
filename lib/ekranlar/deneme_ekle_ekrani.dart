@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../bilesenler/baslikli_kart.dart';
 import '../bilesenler/bicim.dart';
+import '../bilesenler/islemler.dart';
 import '../bilesenler/sayfa.dart';
 import '../bilesenler/sekme_uyarisi.dart';
 import '../modeller/deneme.dart';
@@ -146,32 +148,6 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
     _tazele();
   }
 
-  /// Yarım kalmış formdan çıkmadan önce sorar.
-  Future<void> _cikisiSor() async {
-    final cik = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Formdan çıkılsın mı?'),
-        content: Text(
-          _duzenlenen == null
-              ? 'Girdiğin bilgiler kaydedilmeyecek.'
-              : 'Yaptığın değişiklikler kaydedilmeyecek.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Forma dön'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kaydetmeden çık'),
-          ),
-        ],
-      ),
-    );
-    if (cik == true && mounted) Navigator.pop(context);
-  }
-
   Future<void> _kaydet() async {
     setState(() => _denendi = true);
 
@@ -226,7 +202,8 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
       canPop: !_degisti && !_kaydediliyor,
       onPopInvokedWithResult: (kapandi, _) {
         // Kayıt sürerken çıkış sorulmaz; bitince form kendiliğinden kapanır.
-        if (!kapandi && !_kaydediliyor) _cikisiSor();
+        if (kapandi || _kaydediliyor) return;
+        formdanCikisiSor(context, yeniKayit: _duzenlenen == null);
       },
       child: Scaffold(
         // Geri düğmesini AppBar kendiliğinden ekler.
@@ -297,7 +274,7 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
         ),
       ),
     ];
-    return _Kart(
+    return BaslikliKart(
       baslik: 'Deneme bilgileri',
       icerik: LayoutBuilder(
         builder: (_, sinirlar) => sinirlar.maxWidth >= 640
@@ -320,7 +297,7 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
     final renkler = Theme.of(context).colorScheme;
     final soluk = TextStyle(color: renkler.onSurfaceVariant);
     final kural = _sablon.yanlisKurali;
-    return _Kart(
+    return BaslikliKart(
       baslik: 'Ders sonuçları',
       icerik: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -530,34 +507,6 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
       yanlisKurali: _sablon.yanlisKurali,
     ),
   );
-}
-
-/// Başlıklı kart.
-class _Kart extends StatelessWidget {
-  const _Kart({required this.baslik, required this.icerik});
-
-  final String baslik;
-  final Widget icerik;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              baslik,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 16),
-            icerik,
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// Başlık satırı ile ders satırlarının sütunları aynı hizada dursun diye

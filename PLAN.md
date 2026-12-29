@@ -23,6 +23,11 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 - Düzenlemede kimlik, sınav, eklenme zamanı ve şablon kopyası değişmez. "Bütün dersler boş" kuralı yalnızca yeni denemede geçerli.
 - Silme hemen kaydedilir; 6 saniye "Geri al" çıkar, yalnızca son silinen geri alınabilir.
 - İleri tarihli deneme girilemez. Deneme adı zorunlu, yayın isteğe bağlı.
+- Sınav seçicide yalnızca seçilen sınavlar görünür; en az biri seçili kalır. Hiç seçim yoksa ilk açılış ekranı gelir, ama kayıtlı deneme varsa onların sınavları seçili sayılır.
+- Seçili sınav gizlenirse görünenlerin ilki seçilir. Gizlenen sınavın denemeleri silinmez.
+- Kendi sınavında ad başka sınavla, ders adı aynı sınavdaki başka dersle aynı olamaz; büyük/küçük harf ve boşluk fark etmez. Soru sayısı 1-999.
+- Bölümü boş bırakılan ders kendi adıyla ayrı bölümdür; aynı bölüm adını taşıyan dersler ilkinin yerinde toplanır.
+- Denemesi olan sınav silinemez, yalnızca gizlenir. Görünen tek sınav da silinemez.
 
 ## Şablonlar
 Yanlış kuralı: 4 = 4 yanlış 1 doğruyu götürür, 3 = 3 yanlış 1 doğruyu götürür, 0 = götürmez.
@@ -50,7 +55,7 @@ Her adım ayrı oturumda yapılır.
   - Üst çubuğa sınav seçici: tüm hazır şablonları gösterir, son seçilen sınavı hatırlar
 - [x] 4. Geçmiş: detay, düzenle, sil
 - [x] 5. Grafik ve ana sayfa
-- [ ] 6. İlk açılış, kendi sınavını ekle, ayarlar
+- [x] 6. İlk açılış, kendi sınavını ekle, ayarlar
   - Sınav seçici yalnızca kullanıcının seçtiği sınavları gösterir
 - [ ] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
   - Yedek yüklenirken her kayıt denetlensin; geçersiz olanlar yüklenmesin, kaç tanesinin neden atlandığı söylensin.

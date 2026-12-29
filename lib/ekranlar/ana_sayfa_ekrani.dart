@@ -72,7 +72,8 @@ class AnaSayfaEkrani extends StatelessWidget {
               key: const ValueKey('son_deneme'),
               baslik: 'Son deneme',
               deger: ozet.sonNet,
-              birim: netBirimi(sablon),
+              // Sınavın kuralı sonradan değişmiş olabilir.
+              birim: netBirimi(son.sablon),
               vurgulu: true,
               altYazilar: [
                 son.ad,

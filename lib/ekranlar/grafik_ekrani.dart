@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bilesenler/deneme_ekle_dugmesi.dart';
 import '../bilesenler/net_grafigi.dart';
 import '../bilesenler/sayfa.dart';
+import '../bilesenler/secim.dart';
 import '../modeller/deneme.dart';
 import '../modeller/grafik_verisi.dart';
 import '../modeller/sinav_sablonu.dart';
@@ -35,8 +36,10 @@ class GrafikEkrani extends StatelessWidget {
                 ),
               )
             : _GrafikKarti(
-                // Sınav değişince seçimler o sınav için baştan başlar.
-                key: ValueKey(depo.seciliSablon.kimlik),
+                // Sınav değişince seçimler o sınav için baştan başlar. Kimliğe
+                // değil şablona bakılır: sınav düzenlenirse açık çizginin dersi
+                // artık olmayabilir.
+                key: ObjectKey(depo.seciliSablon),
                 sablon: depo.seciliSablon,
                 denemeler: denemeler,
               ),
@@ -102,7 +105,7 @@ class _GrafikKartiState extends State<_GrafikKarti> {
             runSpacing: 8,
             children: [
               if (turler.length > 1)
-                _Secim(
+                Secim(
                   secenekler: {
                     for (final tur in turler)
                       tur: switch (tur) {
@@ -114,7 +117,7 @@ class _GrafikKartiState extends State<_GrafikKarti> {
                   secili: _tur,
                   secildi: (tur) => setState(() => _tur = tur),
                 ),
-              _Secim(
+              Secim(
                 secenekler: {
                   GrafikOlcusu.net: widget.sablon.yanlisKurali == 0
                       ? 'Doğru sayısı'
@@ -175,39 +178,6 @@ class _GrafikKartiState extends State<_GrafikKarti> {
           ? {...anahtarlar, cizgi.anahtar}
           : anahtarlar.difference({cizgi.anahtar});
     });
-  }
-}
-
-/// Yan yana seçeneklerden biri seçilen düğme grubu.
-class _Secim<T> extends StatelessWidget {
-  const _Secim({
-    required this.secenekler,
-    required this.secili,
-    required this.secildi,
-  });
-
-  final Map<T, String> secenekler;
-  final T secili;
-  final ValueChanged<T> secildi;
-
-  @override
-  Widget build(BuildContext context) {
-    final renkler = Theme.of(context).colorScheme;
-    return SegmentedButton<T>(
-      showSelectedIcon: false,
-      style: SegmentedButton.styleFrom(
-        selectedBackgroundColor: renkler.primaryContainer,
-        selectedForegroundColor: renkler.onSurface,
-        foregroundColor: renkler.onSurfaceVariant,
-        side: BorderSide(color: renkler.outlineVariant),
-      ),
-      segments: [
-        for (final MapEntry(key: deger, value: ad) in secenekler.entries)
-          ButtonSegment(value: deger, label: Text(ad)),
-      ],
-      selected: {secili},
-      onSelectionChanged: (secim) => secildi(secim.single),
-    );
   }
 }
 

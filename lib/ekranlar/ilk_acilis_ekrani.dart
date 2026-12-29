@@ -1,40 +1,95 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../bilesenler/islemler.dart';
 import '../bilesenler/marka.dart';
 import '../bilesenler/sayfa.dart';
-import '../bilesenler/yakinda_karti.dart';
+import '../bilesenler/sinav_secimi.dart';
+import '../modeller/sinav_sablonu.dart';
 import '../uygulama.dart';
+import '../veri/depo.dart';
 
-/// Uygulama ilk kez açıldığında sınav seçtiren ekran. 6. adımda yapılacak.
-class IlkAcilisEkrani extends StatelessWidget {
+/// Uygulama ilk kez açıldığında sınav seçtiren ekran. En az bir sınav
+/// seçilene kadar menüye geçilmez (bkz. `Depo.ilkAcilis`).
+class IlkAcilisEkrani extends StatefulWidget {
   const IlkAcilisEkrani({super.key});
 
   @override
+  State<IlkAcilisEkrani> createState() => _IlkAcilisEkraniState();
+}
+
+class _IlkAcilisEkraniState extends State<IlkAcilisEkrani> {
+  /// Başlangıçtaki işareti değiştirilen sınavların kimlikleri.
+  final _degisenler = <String>{};
+
+  /// Hazır sınavlar boş, kullanıcının eklediği sınav işaretli başlar; yeni
+  /// ekleyen büyük olasılıkla onu kullanacaktır.
+  bool _secili(Depo depo, SinavSablonu sinav) =>
+      (depo.kendiSinaviBul(sinav.kimlik) != null) !=
+      _degisenler.contains(sinav.kimlik);
+
+  void _degistir(SinavSablonu sinav) => setState(() {
+    if (!_degisenler.remove(sinav.kimlik)) _degisenler.add(sinav.kimlik);
+  });
+
+  Future<void> _devamEt(Set<String> secilenler) async {
+    final kaydedildi = await islemiDene(
+      () => DepoKapsami.oku(context).gorunenleriSec(secilenler),
+      ScaffoldMessenger.of(context),
+      'Seçimin kaydedilemedi. Tekrar dene.',
+    );
+    if (!kaydedildi || !mounted) return;
+    // Geri tuşuyla bu ekrana dönülmesin diye kapatılır.
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      Adresler.anaIskelet,
+      (_) => false,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final depo = DepoKapsami.izle(context);
+    final secilenler = {
+      for (final sinav in depo.butunSinavlar)
+        if (_secili(depo, sinav)) sinav.kimlik,
+    };
     return Scaffold(
       appBar: AppBar(title: const Marka()),
       body: Sayfa(
         baslik: 'Hangi sınavlara hazırlanıyorsun?',
-        aciklama: 'Bir veya daha fazla sınav seç.',
-        dugmeler: [
-          FilledButton(
-            // Bütün üst ekranları kapatıp menülü ana ekrana döner.
-            onPressed: () => Navigator.popUntil(
-              context,
-              ModalRoute.withName(Adresler.anaIskelet),
+        aciklama:
+            'En az bir sınav seç. Seçmediklerin sınav seçicide görünmez; '
+            'listeyi sonra Ayarlar\'dan değiştirebilirsin.',
+        icerik: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SinavSecimi(
+              sinavlar: depo.butunSinavlar,
+              secili: (sinav) => secilenler.contains(sinav.kimlik),
+              degisti: (sinav) =>
+                  () => _degistir(sinav),
             ),
-            child: const Text('Devam et'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () =>
-                Navigator.pushNamed(context, Adresler.kendiSinaviniEkle),
-            icon: const Icon(Icons.add),
-            label: const Text('Kendi sınavını ekle'),
-          ),
-        ],
-        icerik: const YakindaKarti(
-          simge: Icons.menu_book_outlined,
-          metin: 'Hazırlandığın sınavları burada seçeceksin.',
+            const SizedBox(height: 20),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      Navigator.pushNamed(context, Adresler.kendiSinaviniEkle),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Kendi sınavını ekle'),
+                ),
+                FilledButton(
+                  onPressed: secilenler.isEmpty
+                      ? null
+                      : () => _devamEt(secilenler),
+                  child: const Text('Devam et'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

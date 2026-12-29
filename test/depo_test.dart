@@ -219,4 +219,252 @@ void main() {
       expect(okunan.toplamNet, 44);
     });
   });
+
+  group('sürüm 1 veritabanı', () {
+    Map<String, Object?> eskiKayit(String ad, String sinav, String ders) => {
+      'ad': ad,
+      'yayin': 'Yayın',
+      'tarih': '2026-12-28',
+      'eklenmeZamani': '2026-12-28T09:00:00.000Z',
+      'sablon': {
+        'kimlik': sinav,
+        'ad': sinav.toUpperCase(),
+        'yanlisKurali': 3,
+        'bolumler': [
+          {
+            'ad': 'Ders',
+            'dersler': [
+              {'kimlik': ders, 'ad': 'Ders', 'soruSayisi': 40},
+            ],
+          },
+        ],
+      },
+      'sonuclar': {
+        ders: {'dogru': 20, 'yanlis': 6},
+      },
+    };
+    final denemeler = stringMapStoreFactory.store('denemeler');
+    final ayarlar = StoreRef<String, Object>('ayarlar');
+
+    test('dosyadan açılır: kayıtlar aynı kalır, denemesi olan sınavlar '
+        'seçili sayılır', () async {
+      final klasor = await Directory.systemTemp.createTemp('net_tutucu_test');
+      addTearDown(() => klasor.delete(recursive: true));
+      final yol = '${klasor.path}/$veritabaniAdi.db';
+      final kayitlar = {
+        'a': eskiKayit('TYT 1', 'tyt', 'tyt_turkce'),
+        'b': eskiKayit('LGS 1', 'lgs', 'lgs_turkce'),
+        'bozuk': <String, Object?>{'ad': 'Yarım'},
+      };
+      final eski = await databaseFactoryIo.openDatabase(yol, version: 1);
+      for (final MapEntry(key: kimlik, value: kayit) in kayitlar.entries) {
+        await denemeler.record(kimlik).put(eski, kayit);
+      }
+      // Seçili sınavın denemesi yok; seçili sayılmaz.
+      await ayarlar.record('seciliSinav').put(eski, 'kpss');
+      await eski.close();
+
+      // İkinci açılış da aynı sonucu vermeli.
+      for (var acilis = 0; acilis < 2; acilis++) {
+        final db = await veritabaniniFabrikadanAc(databaseFactoryIo, yol);
+        final depo = await Depo.ac(db);
+        expect(db.version, veritabaniSurumu);
+        expect(depo.ilkAcilis, isFalse);
+        expect(depo.gorunenSinavlar.map((s) => s.kimlik), ['tyt', 'lgs']);
+        expect(depo.seciliSablon.kimlik, 'tyt');
+        expect(depo.seciliSinavinDenemeleri.single.toplamNet, 18);
+        expect(depo.okunamayanSayisi, 1);
+        expect(depo.tema, TemaSecimi.cihaz);
+        // Kayıtlar, bozuk olan dahil, harfi harfine duruyor.
+        expect({
+          for (final kayit in await denemeler.find(db)) kayit.key: kayit.value,
+        }, kayitlar);
+        await db.close();
+      }
+    });
+
+    test('denemesi yoksa ilk açılış ekranı gelir', () async {
+      final fabrika = newDatabaseFactoryMemory();
+      final eski = await fabrika.openDatabase('a', version: 1);
+      await ayarlar.record('seciliSinav').put(eski, 'lgs');
+      await eski.close();
+      final depo = await Depo.ac(await veritabaniniFabrikadanAc(fabrika, 'a'));
+      expect(depo.ilkAcilis, isTrue);
+    });
+
+    test('denemeler silinse de seçim kalır', () async {
+      final fabrika = newDatabaseFactoryMemory();
+      final eski = await fabrika.openDatabase('a', version: 1);
+      await denemeler
+          .record('a')
+          .put(eski, eskiKayit('LGS 1', 'lgs', 'lgs_turkce'));
+      await eski.close();
+      var db = await veritabaniniFabrikadanAc(fabrika, 'a');
+      var depo = await Depo.ac(db);
+      await depo.denemeSil(depo.seciliSinavinDenemeleri.single);
+      await db.close();
+      db = await veritabaniniFabrikadanAc(fabrika, 'a');
+      depo = await Depo.ac(db);
+      expect(depo.gorunenSinavlar.single.kimlik, 'lgs');
+    });
+  });
+
+  group('kendi sınavı ve ayarlar', () {
+    late DatabaseFactory fabrika;
+    late Database db;
+    Future<Depo> ac() async {
+      db = await veritabaniniFabrikadanAc(fabrika, 'a');
+      return Depo.ac(db);
+    }
+
+    Future<Depo> yenidenAc() async {
+      await db.close();
+      return ac();
+    }
+
+    setUp(() => fabrika = newDatabaseFactoryMemory());
+
+    test('sınav, seçim ve tema kalıcı; sınavlar eklenme sırasında', () async {
+      var depo = await ac();
+      await depo.gorunenleriSec({'yds', 'lgs'});
+      expect(depo.seciliSablon.kimlik, 'lgs'); // görünenlerin ilki
+      for (final kimlik in ['z', 'b', 'a']) {
+        await depo.sinavKaydet(
+          SinavSablonu(
+            kimlik: kimlik,
+            ad: 'Sınav $kimlik',
+            yanlisKurali: 3,
+            bolumler: kendiSinavi.bolumler,
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+      expect(depo.seciliSablon.kimlik, 'a'); // son eklenen seçilir
+      await depo.temaSec(TemaSecimi.koyu);
+
+      depo = await yenidenAc();
+      expect(depo.kendiSinavlari.map((s) => s.kimlik), ['z', 'b', 'a']);
+      expect(depo.gorunenSinavlar.map((s) => s.kimlik), [
+        'lgs',
+        'yds',
+        'z',
+        'b',
+        'a',
+      ]);
+      expect(depo.seciliSablon.kimlik, 'a');
+      expect(depo.seciliSablon.yanlisKurali, 3);
+      expect(depo.tema, TemaSecimi.koyu);
+
+      // Düzenlenen sınav listedeki yerini korur.
+      await depo.sinavKaydet(
+        const SinavSablonu(
+          kimlik: 'z',
+          ad: 'Yeni ad',
+          yanlisKurali: 0,
+          bolumler: [],
+        ),
+      );
+      depo = await yenidenAc();
+      expect(depo.kendiSinavlari.first.ad, 'Yeni ad');
+    });
+
+    test('seçili sınav gizlenince görünenlerin ilki seçilir', () async {
+      final depo = await ac();
+      await depo.gorunenleriSec({'tyt', 'lgs', 'yds'});
+      await depo.sinavSec(sablon('tyt'));
+      await depo.gorunenleriSec({'lgs', 'yds'});
+      expect(depo.seciliSablon.kimlik, 'lgs');
+      await expectLater(depo.gorunenleriSec({}), throwsArgumentError);
+      expect(depo.ilkAcilis, isFalse);
+    });
+
+    test(
+      'sınav düzenlenince eski denemenin neti ve kopyası değişmez',
+      () async {
+        var depo = await ac();
+        await depo.gorunenleriSec({'tyt'});
+        await depo.sinavKaydet(kendiSinavi);
+        final eski = ornekDeneme(
+          'Eski',
+          kopya: kendiSinavi,
+          sayilar: {'d-fizik': (8, 2), 'd-mat': (15, 4)},
+        );
+        await depo.denemeKaydet(eski);
+        final kayit = eski.kaydaCevir();
+
+        await depo.sinavKaydet(
+          const SinavSablonu(
+            kimlik: 'kendi-1',
+            ad: 'Başka ad',
+            yanlisKurali: 0,
+            bolumler: [
+              Bolum('Fizik', [Ders('d-fizik', 'Fizik 2', 5)]),
+            ],
+          ),
+        );
+        depo = await yenidenAc();
+        expect(depo.seciliSablon.ad, 'Başka ad');
+        final okunan = depo.seciliSinavinDenemeleri.single;
+        expect(okunan.kaydaCevir(), kayit);
+        expect(okunan.toplamNet, 21.5);
+      },
+    );
+
+    test('denemesi olan sınav silinmez, olmayan silinir', () async {
+      var depo = await ac();
+      await depo.gorunenleriSec({'tyt'});
+      await depo.sinavKaydet(kendiSinavi);
+      final deneme = ornekDeneme('D', kopya: kendiSinavi);
+      await depo.denemeKaydet(deneme);
+      expect(await depo.sinavSil(kendiSinavi), isFalse);
+      expect(depo.kendiSinavlari, hasLength(1));
+
+      await depo.denemeSil(deneme);
+      expect(await depo.sinavSil(kendiSinavi), isTrue);
+      expect(depo.seciliSablon.kimlik, 'tyt');
+      depo = await yenidenAc();
+      expect(depo.kendiSinavlari, isEmpty);
+      expect(depo.gorunenSinavlar.single.kimlik, 'tyt');
+    });
+
+    test('okunamayan denemesi olan sınav da silinmez', () async {
+      var depo = await ac();
+      await depo.gorunenleriSec({'tyt'});
+      await depo.sinavKaydet(kendiSinavi);
+      await stringMapStoreFactory.store('denemeler').record('bozuk').put(db, {
+        'sablon': kendiSinavi.kaydaCevir(),
+      });
+      depo = await yenidenAc();
+      expect(depo.denemeSayisi(kendiSinavi), 0);
+      expect(depo.okunamayanSayisi, 1);
+      expect(await depo.sinavSil(kendiSinavi), isFalse);
+    });
+
+    test('görünen tek sınav silinemez', () async {
+      final depo = await ac();
+      await depo.gorunenleriSec({'tyt'});
+      await depo.sinavKaydet(kendiSinavi);
+      await depo.gorunenleriSec({'kendi-1'});
+      await expectLater(depo.sinavSil(kendiSinavi), throwsStateError);
+      expect((await yenidenAc()).kendiSinavlari, hasLength(1));
+    });
+
+    test(
+      'sınav kaydı bozulursa sınav denemedeki kopyadan geri gelir',
+      () async {
+        var depo = await ac();
+        await depo.gorunenleriSec({'tyt'});
+        await depo.sinavKaydet(kendiSinavi);
+        await depo.denemeKaydet(ornekDeneme('D', kopya: kendiSinavi));
+        await stringMapStoreFactory.store('sinavlar').record('kendi-1').put(
+          db,
+          {'ad': 5},
+        );
+        depo = await yenidenAc();
+        expect(depo.kendiSinavlari.single.ad, 'Okul Sınavı');
+        expect(depo.seciliSablon.kimlik, 'kendi-1');
+        expect(adlar(depo), ['D']);
+      },
+    );
+  });
 }

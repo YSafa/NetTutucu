@@ -91,6 +91,38 @@ class SinavSablonu {
   }
 }
 
+/// İki adın aynı sayılıp sayılmayacağını bulmak için adın sade hali: baştaki,
+/// sondaki ve fazladan boşluklar atılır, harfler Türkçe kurala göre küçülür
+/// (Dart'ın kendi çevirisi "I" harfini "i" yapıyor).
+String adAnahtari(String ad) => ad
+    .trim()
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .replaceAll('I', 'ı')
+    .replaceAll('İ', 'i')
+    .toLowerCase();
+
+/// Formdaki ders satırlarını bölümlere toplar. Bölüm adı aynı olan dersler,
+/// ilkinin yerinde tek bölüm olur. Bölümü boş olan ders kendi adıyla ayrı bir
+/// bölümdür.
+List<Bolum> bolumlereTopla(Iterable<({Ders ders, String bolum})> satirlar) {
+  final bolumler = <Bolum>[];
+  final adliBolumler = <String, Bolum>{};
+  for (final (:ders, bolum: yazilan) in satirlar) {
+    final ad = yazilan.trim();
+    if (ad.isEmpty) {
+      bolumler.add(Bolum(ders.ad, [ders]));
+      continue;
+    }
+    final bolum = adliBolumler.putIfAbsent(adAnahtari(ad), () {
+      final yeni = Bolum(ad, []);
+      bolumler.add(yeni);
+      return yeni;
+    });
+    bolum.dersler.add(ders);
+  }
+  return bolumler;
+}
+
 /// Uygulamayla gelen sınavlar. Kaynak: PLAN.md "Şablonlar" tablosu.
 const List<SinavSablonu> hazirSablonlar = [
   SinavSablonu(

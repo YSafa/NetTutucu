@@ -44,8 +44,6 @@ const List<_Sekme> _sekmeler = [
 class AnaIskelet extends StatefulWidget {
   const AnaIskelet({super.key, this.ilkSekme = 0});
 
-  static const gecmisSekmesi = 1;
-
   /// Adresin sekmesi; adres bir sekmenin değilse null.
   static int? sekmeBul(String? adres) {
     final sira = _sekmeler.indexWhere((sekme) => sekme.adres == adres);

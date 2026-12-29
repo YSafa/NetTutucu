@@ -10,7 +10,7 @@ const veritabaniAdi = 'net_tutucu';
 
 /// Kayıt biçiminin sürümü. Biçim değişince bir artırılır ve [_yukselt] içine
 /// eski kayıtları yeni biçime çeviren adım eklenir.
-const veritabaniSurumu = 1;
+const veritabaniSurumu = 2;
 
 /// Cihazdaki (Android) veya tarayıcıdaki (web) veritabanını açar.
 Future<Database> veritabaniniAc() async {
@@ -41,5 +41,7 @@ void _yukselt(Database db, int eski, int yeni) {
     // önbellekten açtı). Bozmamak için hiç açılmaz.
     throw StateError('Veritabanı sürümü ($eski) uygulamadan ($yeni) yeni.');
   }
-  // Sürüm 2 gelince: if (eski < 2) { ...eski kayıtları çevir... }
+  // Sürüm 2: "sinavlar" deposu ile "ayarlar"daki "gorunenSinavlar" ve "tema"
+  // eklendi. Sürüm 1'in kayıtları olduğu gibi geçerli, çevrilecek bir şey yok.
+  // Sürüm 3 gelince: if (eski < 3) { ...eski kayıtları çevir... }
 }

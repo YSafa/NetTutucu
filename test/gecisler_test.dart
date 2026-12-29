@@ -12,7 +12,7 @@ void main() {
   const aciklamalar = {
     'Geçmiş': 'Denemelerini incele ve ders sonuçlarına ulaş.',
     'Grafik': 'Deneme sonuçlarının zaman içinde nasıl değiştiğini gör.',
-    'Ayarlar': 'Sınavlarını, görünümü ve yedeklerini yönet.',
+    'Ayarlar': 'Sınavlarını ve görünümü yönet.',
     'Ana sayfa': anaSayfa,
   };
 
@@ -45,20 +45,6 @@ void main() {
 
     await dokun(tester, find.byType(BackButton));
     expect(find.text(anaSayfa), findsOneWidget);
-  });
-
-  testWidgets('İlk açılış ve Kendi sınavını ekle açılır', (tester) async {
-    await uygulamayiAc(tester, const Size(360, 740));
-    await dokun(tester, find.text('Ayarlar'));
-    await dokun(tester, find.text('İlk açılışı göster'));
-    expect(find.text('Hangi sınavlara hazırlanıyorsun?'), findsOneWidget);
-
-    await dokun(tester, find.text('Kendi sınavını ekle'));
-    expect(find.textContaining('Sınavın derslerini'), findsOneWidget);
-
-    await dokun(tester, find.byType(BackButton));
-    await dokun(tester, find.text('Devam et'));
-    expect(find.text(aciklamalar['Ayarlar']!), findsOneWidget);
   });
 
   testWidgets('Geri tuşu önce ana sayfaya döner', (tester) async {

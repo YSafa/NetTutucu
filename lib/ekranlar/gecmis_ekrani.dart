@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bilesenler/bicim.dart';
 import '../bilesenler/deneme_ekle_dugmesi.dart';
+import '../bilesenler/islemler.dart';
 import '../bilesenler/sayfa.dart';
 import '../modeller/deneme.dart';
 import '../modeller/net_hesabi.dart';
@@ -47,7 +48,7 @@ class _GecmisEkraniState extends State<GecmisEkrani> {
     );
     if (onay != true) return;
 
-    if (!await _dene(
+    if (!await islemiDene(
       () => depo.denemeSil(deneme),
       mesajlar,
       'Deneme silinemedi. Tekrar dene.',
@@ -69,7 +70,7 @@ class _GecmisEkraniState extends State<GecmisEkrani> {
             label: 'Geri al',
             // Aynı deneme aynı kimlik ve eklenme zamanıyla yazılır; bu yüzden
             // listedeki eski yerine ve kendi sınavına döner.
-            onPressed: () => _dene(
+            onPressed: () => islemiDene(
               () => depo.denemeKaydet(deneme),
               mesajlar,
               'Deneme geri alınamadı.',
@@ -77,22 +78,6 @@ class _GecmisEkraniState extends State<GecmisEkrani> {
           ),
         ),
       );
-  }
-
-  /// İşlemi yapar; başarısız olursa kullanıcıya [hataMesaji] gösterir.
-  static Future<bool> _dene(
-    Future<void> Function() islem,
-    ScaffoldMessengerState mesajlar,
-    String hataMesaji,
-  ) async {
-    try {
-      await islem();
-      return true;
-    } catch (hata, iz) {
-      FlutterError.reportError(FlutterErrorDetails(exception: hata, stack: iz));
-      mesajlar.showSnackBar(SnackBar(content: Text(hataMesaji)));
-      return false;
-    }
   }
 
   @override

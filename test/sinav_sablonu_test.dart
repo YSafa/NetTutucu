@@ -59,4 +59,27 @@ void main() {
       'Fen',
     ]);
   });
+
+  test('ad karşılaştırması Türkçe harfleri ve boşlukları tanır', () {
+    expect(adAnahtari('  FİZİK  I '), 'fizik ı');
+    expect(adAnahtari('Işık'), adAnahtari('IŞIK'));
+    expect(adAnahtari('İnkılap'), adAnahtari('İNKILAP'));
+    expect(adAnahtari('Sınav'), isNot(adAnahtari('Sinav')));
+  });
+
+  test('dersler bölümlere toplanır', () {
+    const fizik = Ders('1', 'Fizik', 5);
+    const tarih = Ders('2', 'Tarih', 5);
+    const kimya = Ders('3', 'Kimya', 5);
+    final bolumler = bolumlereTopla([
+      (ders: fizik, bolum: ' Fen '),
+      (ders: tarih, bolum: '  '),
+      (ders: kimya, bolum: 'FEN'),
+    ]);
+    expect(
+      [for (final bolum in bolumler) (bolum.ad, bolum.dersler.length)],
+      [('Fen', 2), ('Tarih', 1)],
+    );
+    expect(bolumler.first.dersler, [fizik, kimya]);
+  });
 }

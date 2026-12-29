@@ -20,10 +20,11 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 - `lib/main.dart`: giriş noktası; `lib/uygulama.dart`: tema, dil ve ekran adresleri
 - `lib/tema/`: renkler ve bileşen stilleri
 - `lib/modeller/`: sınav şablonları, net, grafik ve özet hesapları; ekranlardan bağımsız
-- `lib/veri/`: veritabanı, `Depo` (denemeler ve seçili sınav) ve kimlik üretimi
+- `lib/veri/`: veritabanı, `Depo` (denemeler, kullanıcının sınavları, ayarlar) ve kimlik üretimi
 - `lib/ekranlar/`: her ekran ayrı dosyada; `ana_iskelet.dart` menüyü ve sekmeleri tutar
 - `lib/bilesenler/`: birden çok ekranda kullanılan parçalar
 - `test/`: otomatik testler
+- `DENENECEKLER.md`: kullanıcının elle deneyeceği maddeler
 - `tasarim/`: Figma Make çıktısı; yalnızca görsel referans, derlemeye girmez
 
 ## Kurallar
@@ -47,6 +48,8 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 - Kayıt biçimi değişirse `veritabaniSurumu` artırılır ve `_yukselt` eski kayıtları çevirir; sürüm 1 testi değiştirilmez.
 - Veritabanı adı `net_tutucu` değiştirilmez — GitHub Pages'teki projeler tarayıcı deposunu paylaşıyor.
 - 1024 px ve üstünde sol menü, altında alt menü — tasarımdaki sınır.
+- İlk açılışın ayrı işareti yok: `Depo.ilkAcilis`, görünen sınav olmamasıdır; adresler ona göre kurulur (`uygulama.dart`).
+- Sınavı bulunamayan denemenin sınavı, denemedeki kopyadan geri gelir (`Depo.ac`) — deneme görünmez olmasın.
 - Font projeye gömülü (`assets/fonts/`, OFL lisansı) — internetsiz de çalışsın.
 
 ## Oturum kuralları

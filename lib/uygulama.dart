@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ekranlar/ana_iskelet.dart';
-import 'ekranlar/deneme_bulunamadi_ekrani.dart';
+import 'ekranlar/bulunamadi_ekrani.dart';
 import 'ekranlar/deneme_ekle_ekrani.dart';
 import 'ekranlar/ilk_acilis_ekrani.dart';
 import 'ekranlar/kendi_sinavini_ekle_ekrani.dart';
@@ -26,10 +26,12 @@ abstract final class Adresler {
   static const ilkAcilis = '/ilk-acilis';
   static const kendiSinaviniEkle = '/kendi-sinavini-ekle';
 
-  /// Hangi denemenin düzenlendiği adreste yazar; sayfa yenilenince de bilinir.
+  /// Neyin düzenlendiği adreste yazar; sayfa yenilenince de bilinir.
   static const _denemeDuzenle = '/deneme-duzenle';
   static String denemeDuzenle(String kimlik) =>
       '$_denemeDuzenle?kimlik=$kimlik';
+  static const _sinavDuzenle = '/sinav-duzenle';
+  static String sinavDuzenle(String kimlik) => '$_sinavDuzenle?kimlik=$kimlik';
 }
 
 /// Menünün üstündeki bir ekran kapanınca menüye haber verir; açık sekmenin
@@ -45,19 +47,27 @@ class NetTutucuUygulamasi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Depo en dışta durur ki bütün ekranlar ulaşabilsin.
-    return DepoKapsami(depo: depo, child: _uygulama());
+    return DepoKapsami(
+      depo: depo,
+      // Tema seçimi değişince uygulama yeni temayla çizilir.
+      child: Builder(
+        builder: (context) => _uygulama(DepoKapsami.izle(context).tema),
+      ),
+    );
   }
 
-  Widget _uygulama() {
+  Widget _uygulama(TemaSecimi tema) {
     return MaterialApp(
       title: 'Net Tutucu',
       debugShowCheckedModeBanner: false,
 
-      // Açık/koyu seçimi şimdilik cihazın ayarını izler.
-      // Elle seçim 6. adımda Ayarlar ekranına eklenecek.
       theme: acikTema,
       darkTheme: koyuTema,
-      themeMode: ThemeMode.system,
+      themeMode: switch (tema) {
+        TemaSecimi.cihaz => ThemeMode.system,
+        TemaSecimi.acik => ThemeMode.light,
+        TemaSecimi.koyu => ThemeMode.dark,
+      },
 
       // Geri düğmesi, takvim gibi hazır metinler Türkçe olsun.
       locale: const Locale('tr'),
@@ -72,17 +82,26 @@ class NetTutucuUygulamasi extends StatelessWidget {
 
   /// Uygulama bir adresle açılınca (web'de sayfa yenilenince) kurulan ekranlar:
   /// altta menü, adres bir formunsa üstünde o form.
-  static List<Route<void>> _ilkRotalar(String ilkAdres) {
+  List<Route<void>> _ilkRotalar(String ilkAdres) {
     final yol = Uri.tryParse(ilkAdres)?.path;
-    // Düzenleme Geçmiş'ten açılır; formdan çıkınca oraya dönülür.
-    final sekme = yol == Adresler._denemeDuzenle
-        ? AnaIskelet.gecmisSekmesi
-        : AnaIskelet.sekmeBul(yol) ?? 0;
+    if (depo.ilkAcilis) {
+      return [
+        _ilkAcilisRotasi(),
+        if (yol == Adresler.kendiSinaviniEkle)
+          ?_rotaOlustur(RouteSettings(name: ilkAdres)),
+      ];
+    }
+    // Formdan çıkınca, formun açıldığı sekmeye dönülür.
+    final sekme = AnaIskelet.sekmeBul(switch (yol) {
+      Adresler._denemeDuzenle => Adresler.gecmis,
+      Adresler.kendiSinaviniEkle || Adresler._sinavDuzenle => Adresler.ayarlar,
+      _ => yol,
+    });
     final ustEkran = AnaIskelet.sekmeBul(yol) == null
         ? _rotaOlustur(RouteSettings(name: ilkAdres))
         : null;
     return [
-      _iskeletRotasi(sekme),
+      _iskeletRotasi(sekme ?? 0),
       ?ustEkran, // bilinmeyen adreste yoktur, Ana sayfa açılır
     ];
   }
@@ -94,20 +113,36 @@ class NetTutucuUygulamasi extends StatelessWidget {
     builder: (_) => AnaIskelet(ilkSekme: sekme),
   );
 
-  static Route<void>? _rotaOlustur(RouteSettings ayarlar) {
+  static Route<void> _ilkAcilisRotasi() => MaterialPageRoute<void>(
+    settings: const RouteSettings(name: Adresler.ilkAcilis),
+    builder: (_) => const IlkAcilisEkrani(),
+  );
+
+  Route<void>? _rotaOlustur(RouteSettings ayarlar) {
     final adres = Uri.tryParse(ayarlar.name ?? '');
+    // Sınav seçilmeden yalnızca kendi sınavını ekleme formu açılabilir;
+    // adres çubuğuna başka bir adres yazılsa da.
+    if (depo.ilkAcilis && adres?.path != Adresler.kendiSinaviniEkle) {
+      return _ilkAcilisRotasi();
+    }
     final sekme = AnaIskelet.sekmeBul(adres?.path);
     if (sekme != null) return _iskeletRotasi(sekme);
 
     final WidgetBuilder? ekran = switch (adres?.path) {
       Adresler.denemeEkle => (_) => const DenemeEkleEkrani(),
-      Adresler.ilkAcilis => (_) => const IlkAcilisEkrani(),
       Adresler.kendiSinaviniEkle => (_) => const KendiSinaviniEkleEkrani(),
+      Adresler._sinavDuzenle => (context) {
+        final sinav = DepoKapsami.oku(context)
+            .kendiSinaviBul(adres!.queryParameters['kimlik']);
+        return sinav == null
+            ? const BulunamadiEkrani.sinav()
+            : KendiSinaviniEkleEkrani(duzenlenen: sinav);
+      },
       Adresler._denemeDuzenle => (context) {
         final deneme = DepoKapsami.oku(context)
             .denemeBul(adres!.queryParameters['kimlik']);
         return deneme == null
-            ? const DenemeBulunamadiEkrani()
+            ? const BulunamadiEkrani.deneme()
             : DenemeEkleEkrani(duzenlenen: deneme);
       },
       _ => null,

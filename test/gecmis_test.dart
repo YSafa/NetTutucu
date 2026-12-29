@@ -318,6 +318,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       final depo = (await tester.runAsync(() async {
         final depo = await bosDepo();
+        await depo.gorunenleriSec({'tyt'});
         await depo.denemeKaydet(deneme('TYT 1'));
         return depo;
       }))!;

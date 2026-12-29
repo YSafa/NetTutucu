@@ -3,15 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../modeller/sinav_sablonu.dart';
 import '../veri/depo.dart';
 
-/// Üst çubuktaki sınav seçici. Bütün hazır sınavları listeler; 6. adımda
-/// yalnızca kullanıcının seçtiği sınavları gösterecek.
+/// Üst çubuktaki sınav seçici. Yalnızca kullanıcının ilk açılışta veya
+/// Ayarlar'da seçtiği sınavları listeler.
 class SinavSecici extends StatelessWidget {
   const SinavSecici({super.key});
 
   @override
   Widget build(BuildContext context) {
     final renkler = Theme.of(context).colorScheme;
-    final secili = DepoKapsami.izle(context).seciliSablon;
+    final depo = DepoKapsami.izle(context);
+    final secili = depo.seciliSablon;
 
     return Padding(
       padding: const EdgeInsets.only(right: 16),
@@ -19,9 +20,9 @@ class SinavSecici extends StatelessWidget {
         tooltip: 'Sınav türünü değiştir',
         position: PopupMenuPosition.under,
         borderRadius: BorderRadius.circular(12),
-        onSelected: DepoKapsami.oku(context).sinavSec,
+        onSelected: depo.sinavSec,
         itemBuilder: (_) => [
-          for (final sablon in hazirSablonlar)
+          for (final sablon in depo.gorunenSinavlar)
             CheckedPopupMenuItem(
               value: sablon,
               checked: sablon.kimlik == secili.kimlik,

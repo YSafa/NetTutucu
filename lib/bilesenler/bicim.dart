@@ -29,3 +29,8 @@ String yuzdeYaz(double? yuzde) {
 /// Tarihi Türkçe yazar, ör. "29 Ara 2026".
 String tarihYaz(BuildContext context, DateTime tarih) =>
     MaterialLocalizations.of(context).formatShortDate(tarih);
+
+/// Yanlış kuralının açıklaması, ör. "4 yanlış 1 doğruyu götürür".
+String kuralYaz(int yanlisKurali) => yanlisKurali == 0
+    ? 'Yanlış doğruyu götürmez'
+    : '$yanlisKurali yanlış 1 doğruyu götürür';
