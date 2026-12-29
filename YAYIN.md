@@ -117,34 +117,9 @@ sonraki sayısı büyümeli. Bu denemede 2'yi kullandığın için sıradaki `+3
 
 Ücretsiz hesapta Pages yalnızca herkese açık repoda çalışır.
 
-**Önce temiz repoya geç.** Okul e-postan bütün commit'lerden silindi, yerine GitHub'ın gizli adresi
-geçti. Ama GitHub silinen eski commit'leri numarasıyla hâlâ gösteriyor, numaralar da reponun etkinlik
-kaydında duruyor. **Bu repo olduğu gibi açılırsa adres yine bulunabilir.** Çözüm: eski repo başka adla
-özel kalır, aynı adla açılan boş repoya yalnızca temiz geçmiş gönderilir.
-
-```powershell
-gh repo rename NetTutucu-eski --repo YSafa/NetTutucu --yes
-```
-
-```powershell
-gh repo create YSafa/NetTutucu --private
-```
-
-```powershell
-git remote set-url origin https://github.com/YSafa/NetTutucu.git
-```
-
-```powershell
-git push -u origin main
-```
-
-Eski commit'in yeni repoda olmadığını doğrula; hata (`No commit found`) vermeli:
-
-```powershell
-gh api repos/YSafa/NetTutucu/commits/3cee379a3f98c94b05379c08d4667e06961e4968
-```
-
-`NetTutucu-eski` reposunu **hiçbir zaman herkese açma**; işin bitince GitHub'da Settings > Delete ile silebilirsin.
+`NetTutucu-eski` adlı ikinci bir repon var; içindeki eski commit'lerde okul e-postan yazıyor. **Onu
+hiçbir zaman herkese açma.** Gerek kalmayınca GitHub'da Settings > Delete ile silebilirsin. Aşağıdaki
+komut yalnızca temiz olan `NetTutucu`'yu açar.
 
 Repoda lisans dosyası yok: herkes kodu görebilir ama kullanma izni vermiş olmazsın. İzin vermek
 istersen sonradan eklenebilir.
