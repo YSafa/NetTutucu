@@ -17,6 +17,7 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 ## Klasör yapısı
 - `lib/main.dart`: giriş noktası; `lib/uygulama.dart`: tema, dil ve ekran adresleri
 - `lib/tema/`: renkler ve bileşen stilleri
+- `lib/modeller/`: sınav şablonları ve net hesabı; ekranlardan bağımsız
 - `lib/ekranlar/`: her ekran ayrı dosyada; `ana_iskelet.dart` menüyü ve sekmeleri tutar
 - `lib/bilesenler/`: birden çok ekranda kullanılan parçalar
 - `test/`: otomatik testler
@@ -25,6 +26,7 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 ## Kurallar
 - Kodu Claude yazar, kullanıcı test eder. Koda açıklayıcı Türkçe yorum ekle.
 - `PLAN.md`'deki her adım ayrı oturum; istenen adımın dışına çıkma.
+- Adım bitince commit'le ve GitHub'a gönder (`git push`).
 - Sadece istenen yere dokun; ilgisiz kodu "iyileştirme".
 - Büyük işlerde önce sorularla netleştir, plan çıkar, onay al, sonra kod yaz.
 - Hata düzeltme ile refactor'u aynı adımda karıştırma.

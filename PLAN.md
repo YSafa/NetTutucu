@@ -6,6 +6,9 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 ## Kararlar
 - Hesap ve sunucu yok. Veri cihazda/tarayıcıda kalır; veritabanı paketi web'de de çalışmalı.
 - Sınavlar ekranlara gömülmez; her sınav bir şablon: ad, bölümler, dersler, soru sayıları, yanlış kuralı.
+- Her sınavın ve dersin addan bağımsız, değişmeyen bir kimliği var (ör. `tyt`, `tyt_turkce`); kayıtlar ve grafik buna bağlanır.
+- Tek dersli bölümün adı dersle aynıdır; ekranda aynı ad iki kez yazılmaz.
+- Net eksi olabilir; hesap yuvarlanmaz, yalnızca ekranda gösterirken yuvarlanır.
 - Kaydedilen deneme o anki şablonun kopyasını saklar; şablon değişince eski netler bozulmaz.
 - Farklı sınavlar aynı grafikte gösterilmez.
 - Grafik: X deneme adı, Y net, tarihe göre sıralı.
@@ -31,7 +34,7 @@ Yanlış kuralı: 4 = 4 yanlış 1 doğruyu götürür, 3 = 3 yanlış 1 doğruy
 Her adım ayrı oturumda yapılır.
 
 - [x] 1. İskelet: tema, boş ekranlar, geçişler
-- [ ] 2. Şablonlar, net hesabı ve otomatik testleri
+- [x] 2. Şablonlar, net hesabı ve otomatik testleri
 - [ ] 3. Deneme ekleme ve kalıcı kayıt
   - Üst çubuğa sınav seçici: tüm hazır şablonları gösterir, son seçilen sınavı hatırlar
 - [ ] 4. Geçmiş: detay, düzenle, sil
