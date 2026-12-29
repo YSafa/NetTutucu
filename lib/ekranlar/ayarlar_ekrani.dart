@@ -2,16 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bilesenler/baslikli_kart.dart';
 import '../bilesenler/bicim.dart';
+import '../bilesenler/geri_yukleme.dart';
 import '../bilesenler/islemler.dart';
 import '../bilesenler/sayfa.dart';
 import '../bilesenler/secim.dart';
 import '../bilesenler/sinav_secimi.dart';
 import '../modeller/sinav_sablonu.dart';
+import '../modeller/yedek.dart';
 import '../uygulama.dart';
 import '../veri/depo.dart';
+import '../veri/dosya_islemleri.dart';
 
-/// Sınav seçimi, kullanıcının kendi sınavları ve tema. Yedekleme 7. adımda
-/// eklenecek.
+/// Sınav seçimi, kullanıcının kendi sınavları, tema ve yedek.
 class AyarlarEkrani extends StatelessWidget {
   const AyarlarEkrani({super.key});
 
@@ -20,7 +22,7 @@ class AyarlarEkrani extends StatelessWidget {
     final depo = DepoKapsami.izle(context);
     return Sayfa(
       baslik: 'Ayarlar',
-      aciklama: 'Sınavlarını ve görünümü yönet.',
+      aciklama: 'Sınavlarını, görünümü ve yedeğini yönet.',
       icerik: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
@@ -28,6 +30,7 @@ class AyarlarEkrani extends StatelessWidget {
           _sinavSecimi(context, depo),
           _kendiSinavlarim(context, depo),
           _gorunum(context, depo),
+          _yedek(context, depo),
         ],
       ),
     );
@@ -108,6 +111,117 @@ class AyarlarEkrani extends StatelessWidget {
     );
   }
 
+  Widget _yedek(BuildContext context, Depo depo) {
+    final sonYedek = depo.sonYedek;
+    final okunamayan = depo.okunamayanSayisi;
+    return BaslikliKart(
+      baslik: 'Yedek',
+      aciklama:
+          'Denemelerin ve kendi sınavların tek bir dosyaya kaydedilir. Bu '
+          'dosyayı başka bir telefonda veya tarayıcıda geri yükleyebilirsin; '
+          'oradaki kayıtlar silinmez.',
+      icerik: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Text(
+            sonYedek == null
+                ? 'Bu cihazda henüz yedek almadın.'
+                : 'Son yedek: ${tarihYaz(context, sonYedek.toLocal())}',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          if (okunamayan > 0)
+            Text(
+              '$okunamayan kayıt okunamıyor; yedeğe giremez.',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _yedekAl(context, depo, paylas: false),
+                icon: const Icon(Icons.download),
+                label: Text(
+                  dosyaIslemleri.paylasilabilir
+                      ? 'Yedeği kaydet'
+                      : 'Yedek indir',
+                ),
+              ),
+              if (dosyaIslemleri.paylasilabilir)
+                OutlinedButton.icon(
+                  onPressed: () => _yedekAl(context, depo, paylas: true),
+                  icon: const Icon(Icons.share),
+                  label: const Text('Yedeği paylaş'),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => yedektenGeriYukle(context),
+                icon: const Icon(Icons.upload_file),
+                label: const Text('Geri yükle'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Yedeği hazırlar, kaydettirir veya paylaştırır, sonucunu söyler.
+  static Future<void> _yedekAl(
+    BuildContext context,
+    Depo depo, {
+    required bool paylas,
+  }) async {
+    final mesajlar = ScaffoldMessenger.of(context);
+    HazirYedek? alinan;
+    final hatasiz = await islemiDene(
+      () async {
+        final yedek = await depo.yedekHazirla();
+        final ad = yedekDosyaAdi(yedek.zaman);
+        final tamam = paylas
+            ? await dosyaIslemleri.paylas(ad, yedek.baytlar)
+            : await dosyaIslemleri.kaydet(ad, yedek.baytlar);
+        if (!tamam) return; // kullanıcı vazgeçti
+        await depo.yedekAlindi(yedek.zaman);
+        alinan = yedek;
+      },
+      mesajlar,
+      'Yedek alınamadı. Tekrar dene.',
+    );
+    final yedek = alinan;
+    if (!hatasiz || yedek == null) return;
+
+    final icindekiler =
+        sayilariYaz(yedek.denemeSayisi, yedek.sinavSayisi) ?? 'Hiç kayıt yok';
+    final uyarilar = [
+      if (yedek.okunamayanSayisi > 0)
+        '${yedek.okunamayanSayisi} kayıt okunamadığı için yedeğe girmedi.',
+      if (yedek.gecersizSayisi > 0)
+        '${yedek.gecersizSayisi} denemenin doğru/yanlış sayıları hatalı. '
+            'Yedeğe girdi ama geri yüklenemez; önce Geçmiş\'ten düzelt, sonra '
+            'yeniden yedek al.',
+    ];
+    if (uyarilar.isEmpty) {
+      mesajlar.showSnackBar(
+        SnackBar(
+          content: Text(
+            // Web'de indirmenin bitip bitmediğini tarayıcı bildirmez.
+            dosyaIslemleri.paylasilabilir
+                ? 'Yedek alındı: $icindekiler.'
+                : 'Yedek indiriliyor: $icindekiler.',
+          ),
+        ),
+      );
+    } else if (context.mounted) {
+      // Kaybolan mesaj değil pencere: kullanıcı eksik kaydı bilmeli.
+      await bilgiVer(
+        context,
+        'Yedekte eksik var',
+        ['Yedektekiler: $icindekiler.', ...uyarilar].join('\n\n'),
+      );
+    }
+  }
+
   /// Sınavı onay alarak siler. Silinemiyorsa nedenini söyler.
   static Future<void> _sil(
     BuildContext context,
@@ -121,7 +235,7 @@ class AyarlarEkrani extends StatelessWidget {
 
     final gorunenler = depo.gorunenSinavlar;
     if (gorunenler.length == 1 && gorunenler.single.kimlik == sinav.kimlik) {
-      return _bilgiVer(
+      return bilgiVer(
         context,
         'Bu sınav şimdi silinemez',
         'Seçili tek sınavın "${sinav.ad}". Önce Sınav seçimi\'nden başka bir '
@@ -169,30 +283,12 @@ class AyarlarEkrani extends StatelessWidget {
   }
 
   static Future<void> _denemesiVar(BuildContext context, SinavSablonu sinav) =>
-      _bilgiVer(
+      bilgiVer(
         context,
         'Denemesi olan sınav silinemez',
         '"${sinav.ad}" sınavının kayıtlı denemeleri var. Görmek istemiyorsan '
             'Sınav seçimi\'nden işaretini kaldır; denemelerin silinmez.',
       );
-
-  static Future<void> _bilgiVer(
-    BuildContext context,
-    String baslik,
-    String metin,
-  ) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(baslik),
-      content: Text(metin),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Tamam'),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Kullanıcının eklediği tek sınav: özeti, düzenle ve sil düğmeleri.

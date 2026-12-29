@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../bilesenler/geri_yukleme.dart';
 import '../bilesenler/islemler.dart';
 import '../bilesenler/marka.dart';
 import '../bilesenler/sayfa.dart';
@@ -38,13 +39,24 @@ class _IlkAcilisEkraniState extends State<IlkAcilisEkrani> {
       'Seçimin kaydedilemedi. Tekrar dene.',
     );
     if (!kaydedildi || !mounted) return;
-    // Geri tuşuyla bu ekrana dönülmesin diye kapatılır.
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      Adresler.anaIskelet,
-      (_) => false,
-    );
+    _menuyeGec();
   }
+
+  /// Yeni telefonda sınav seçmekle uğraşmadan yedekten devam edilebilsin;
+  /// sınavlar yedekten gelir.
+  Future<void> _geriYukle() async {
+    final depo = DepoKapsami.oku(context);
+    final yuklendi = await yedektenGeriYukle(context);
+    if (!yuklendi || !mounted || depo.ilkAcilis) return;
+    _menuyeGec();
+  }
+
+  /// Geri tuşuyla bu ekrana dönülmesin diye ekran kapatılır.
+  void _menuyeGec() => Navigator.pushNamedAndRemoveUntil(
+    context,
+    Adresler.anaIskelet,
+    (_) => false,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +92,11 @@ class _IlkAcilisEkraniState extends State<IlkAcilisEkrani> {
                       Navigator.pushNamed(context, Adresler.kendiSinaviniEkle),
                   icon: const Icon(Icons.add),
                   label: const Text('Kendi sınavını ekle'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _geriYukle,
+                  icon: const Icon(Icons.upload_file),
+                  label: const Text('Yedekten geri yükle'),
                 ),
                 FilledButton(
                   onPressed: secilenler.isEmpty

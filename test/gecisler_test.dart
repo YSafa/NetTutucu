@@ -12,7 +12,7 @@ void main() {
   const aciklamalar = {
     'Geçmiş': 'Denemelerini incele ve ders sonuçlarına ulaş.',
     'Grafik': 'Deneme sonuçlarının zaman içinde nasıl değiştiğini gör.',
-    'Ayarlar': 'Sınavlarını ve görünümü yönet.',
+    'Ayarlar': 'Sınavlarını, görünümü ve yedeğini yönet.',
     'Ana sayfa': anaSayfa,
   };
 

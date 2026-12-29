@@ -1,6 +1,6 @@
 # Denenecekler
 
-5. ve 6. adımda elle bakman gerekenler. Çalıştırma: `flutter run -d chrome --web-port 5123`
+5., 6. ve 7. adımda elle bakman gerekenler. Çalıştırma: `flutter run -d chrome --web-port 5123`
 (kayıtların bu portta). Sorun gördüğün maddenin yanına ne olduğunu yaz.
 
 ## Önce: eski kayıtların
@@ -33,6 +33,22 @@ Kendi kayıtlarını silmeden denemek için gizli sekme veya başka port kullan 
 ## 6. adım: Ayarlar
 - [ ] Bir sınavın işaretini kaldır, geri koy: denemeleri yerinde mi?
 - [ ] Temayı Koyu yap, uygulamayı kapatıp aç: koyu mu? "Cihaz"da telefonun ayarını izliyor mu?
+
+## 7. adım: Yedek indir
+- [ ] Önce bunu yap: Ayarlar > Yedek > "Yedek indir". Dosya `net-tutucu-2026-12-29.json` gibi bir adla iniyor mu?
+- [ ] "Son yedek" tarihi bugünü gösteriyor mu? Sayfayı yenileyince kalıyor mu?
+- [ ] Telefonda "Yedeği kaydet": yer soruyor mu, dosya orada mı?
+- [ ] Telefonda "Yedeği paylaş": Drive'a ve WhatsApp'ta kendine gönder. Dosya adı doğru mu?
+- [ ] Paylaşma penceresini bir şey seçmeden kapat: "Son yedek" değişmemeli.
+
+## 7. adım: Geri yükle
+Kendi kayıtlarına karışmasın diye önce gizli sekmede veya `--web-port 5199` ile dene.
+- [ ] Boş uygulamada, ilk açılış ekranındaki "Yedekten geri yükle" ile kendi yedeğini yükle: denemeler, netler ve sınavların aynı mı?
+- [ ] Aynı yedeği bir daha yükle: "Yüklenecek yeni bir şey yok" demeli, kopya oluşmamalı.
+- [ ] Bir denemeyi değiştir, yedeği yeniden yükle: ikisini yan yana gösterip sormalı. Dokunmazsan bu cihazdaki kalmalı.
+- [ ] "Vazgeç" de: hiçbir şey değişmemeli.
+- [ ] Bir resim veya başka bir dosya seç: hata anlaşılır mı?
+- [ ] Web yedeğini telefona, telefon yedeğini web'e yükle. WhatsApp'tan ve Drive'dan gelen dosyayı da seçebiliyor musun?
 
 ## Telefon
 - [ ] Bunları gerçek telefonda da dene; şimdiye kadar yalnızca emülatörde denendi.

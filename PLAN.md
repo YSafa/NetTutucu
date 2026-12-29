@@ -28,6 +28,11 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 - Kendi sınavında ad başka sınavla, ders adı aynı sınavdaki başka dersle aynı olamaz; büyük/küçük harf ve boşluk fark etmez. Soru sayısı 1-999.
 - Bölümü boş bırakılan ders kendi adıyla ayrı bölümdür; aynı bölüm adını taşıyan dersler ilkinin yerinde toplanır.
 - Denemesi olan sınav silinemez, yalnızca gizlenir. Görünen tek sınav da silinemez.
+- Yedek: tek JSON dosyası; denemeler ve kendi sınavları girer, tema ve sınav seçimi girmez. Dosyanın kendi biçim sürümü var (`yedekBicimi`).
+- Geri yükleme birleştirir, hiçbir kaydı silmez. Aynı kayıt atlanır, farklıysa sorulur (varsayılan: bu cihazdaki kalır). Özet onaylanmadan hiçbir şey yazılmaz.
+- Yedekteki aynı adlı başka sınavın adına " (yedek)" eklenir; bu ek fark sayılmaz.
+- Yedekten yeni gelen denemelerin sınavları ve yeni gelen kendi sınavları seçicide görünür olur; seçili sınav değişmez.
+- Yedekteki kayıt formların kurallarına uymuyorsa (sayılar, 2000-bugün arası tarih, 0/3/4 kuralı) yüklenmez, nedeni yazılır.
 
 ## Şablonlar
 Yanlış kuralı: 4 = 4 yanlış 1 doğruyu götürür, 3 = 3 yanlış 1 doğruyu götürür, 0 = götürmez.
@@ -57,7 +62,7 @@ Her adım ayrı oturumda yapılır.
 - [x] 5. Grafik ve ana sayfa
 - [x] 6. İlk açılış, kendi sınavını ekle, ayarlar
   - Sınav seçici yalnızca kullanıcının seçtiği sınavları gösterir
-- [ ] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
+- [x] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
   - Yedek yüklenirken her kayıt denetlensin; geçersiz olanlar yüklenmesin, kaç tanesinin neden atlandığı söylensin.
 - [ ] 8. Web'i GitHub Pages'e koyma, Android APK
 

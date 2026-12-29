@@ -17,6 +17,23 @@ Future<bool> islemiDene(
   }
 }
 
+/// Tek düğmeli bilgi penceresi.
+Future<void> bilgiVer(BuildContext context, String baslik, String metin) =>
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(baslik),
+        content: Text(metin),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tamam'),
+          ),
+        ],
+      ),
+    );
+
 /// Yarım kalmış formdan çıkmadan önce sorar; "Kaydetmeden çık" denirse formu
 /// kapatır.
 Future<void> formdanCikisiSor(
