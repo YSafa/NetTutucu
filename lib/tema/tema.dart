@@ -61,6 +61,42 @@ ThemeData _temaOlustur(ColorScheme renkler) {
       ),
     ),
 
+    // Yazı düğmesi (Vazgeç, Tamam). Varsayılan sarı, beyaz zeminde okunmuyor.
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: renkler.onSurface,
+        textStyle: kalin,
+      ),
+    ),
+
+    // Takvimde bugünün işareti; aynı nedenle sarı yerine altın.
+    datePickerTheme: DatePickerThemeData(
+      todayForegroundColor: WidgetStateProperty.resolveWith(
+        (durumlar) => durumlar.contains(WidgetState.selected)
+            ? renkler.onPrimary
+            : renkler.secondary,
+      ),
+      todayBorder: BorderSide(color: renkler.secondary),
+    ),
+
+    // Yazı kutuları: kart zemini, ince kenar; yazılırken altın kenar.
+    textSelectionTheme: TextSelectionThemeData(cursorColor: renkler.secondary),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: renkler.surface,
+      hintStyle: TextStyle(color: renkler.onSurfaceVariant),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: renkler.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: renkler.secondary, width: 2),
+      ),
+      floatingLabelStyle: TextStyle(color: renkler.onSurfaceVariant),
+    ),
+
     // Telefondaki alt menü.
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: renkler.surface,

@@ -5,6 +5,7 @@ import 'ekranlar/deneme_ekle_ekrani.dart';
 import 'ekranlar/ilk_acilis_ekrani.dart';
 import 'ekranlar/kendi_sinavini_ekle_ekrani.dart';
 import 'tema/tema.dart';
+import 'veri/depo.dart';
 
 /// Menünün üstüne açılan ekranların adresleri.
 ///
@@ -19,10 +20,17 @@ abstract final class Adresler {
 
 /// Uygulamanın kökü: tema, dil ve ekran adresleri burada tanımlanır.
 class NetTutucuUygulamasi extends StatelessWidget {
-  const NetTutucuUygulamasi({super.key});
+  const NetTutucuUygulamasi({super.key, required this.depo});
+
+  final Depo depo;
 
   @override
   Widget build(BuildContext context) {
+    // Depo en dışta durur ki bütün ekranlar ulaşabilsin.
+    return DepoKapsami(depo: depo, child: _uygulama());
+  }
+
+  Widget _uygulama() {
     return MaterialApp(
       title: 'Net Tutucu',
       debugShowCheckedModeBanner: false,
@@ -44,6 +52,34 @@ class NetTutucuUygulamasi extends StatelessWidget {
         Adresler.ilkAcilis: (_) => const IlkAcilisEkrani(),
         Adresler.kendiSinaviniEkle: (_) => const KendiSinaviniEkleEkrani(),
       },
+    );
+  }
+}
+
+/// Kayıtlar okunamadığında uygulamanın yerine gösterilen ekran.
+class AcilisHatasiUygulamasi extends StatelessWidget {
+  const AcilisHatasiUygulamasi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Net Tutucu',
+      debugShowCheckedModeBanner: false,
+      theme: acikTema,
+      darkTheme: koyuTema,
+      home: const Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Kayıtların açılamadı. Uygulamayı kapatıp yeniden aç.\n'
+              'Tarayıcıdaysan sayfayı yenile; gizli sekmede kayıt '
+              'çalışmayabilir.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../bilesenler/marka.dart';
+import '../bilesenler/sinav_secici.dart';
 import 'ana_sayfa_ekrani.dart';
 import 'ayarlar_ekrani.dart';
 import 'gecmis_ekrani.dart';
@@ -53,12 +54,20 @@ class _AnaIskeletState extends State<AnaIskelet> {
         if (!kapandi) _sec(0);
       },
       child: Scaffold(
-        appBar: genis ? null : AppBar(title: const Marka()),
+        appBar: genis
+            ? null
+            : AppBar(title: const Marka(), actions: const [SinavSecici()]),
         body: genis
             ? Row(
                 children: [
                   _SolMenu(secili: _secili, secildi: _sec),
-                  Expanded(child: icerik),
+                  Expanded(
+                    // Geniş ekranda üst çubuk yalnızca içeriğin üstünde durur.
+                    child: Scaffold(
+                      appBar: AppBar(actions: const [SinavSecici()]),
+                      body: icerik,
+                    ),
+                  ),
                 ],
               )
             : icerik,

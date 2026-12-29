@@ -1,23 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_tutucu/uygulama.dart';
+
+import 'yardimci.dart';
 
 // Her ekranın açılabildiğini ve geri dönülebildiğini denetler.
 void main() {
-  /// Uygulamayı verilen ekran boyutunda açar.
-  Future<void> ac(WidgetTester tester, Size boyut) async {
-    tester.view.physicalSize = boyut;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const NetTutucuUygulamasi());
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> dokun(WidgetTester tester, Finder hedef) async {
-    await tester.tap(hedef);
-    await tester.pumpAndSettle();
-  }
-
   // Sayfa açıklamaları her ekranda farklı; hangi ekranda olduğumuzu gösterir.
   const anaSayfa = 'Deneme sonuçların ve net gelişimin bir arada.';
   const aciklamalar = {
@@ -33,7 +20,7 @@ void main() {
     ('geniş ekran', const Size(1280, 800), ListTile),
   ]) {
     testWidgets('$ad: menüyle bütün sekmelere geçilir', (tester) async {
-      await ac(tester, boyut);
+      await uygulamayiAc(tester, boyut);
       expect(find.text(anaSayfa), findsOneWidget);
 
       for (final MapEntry(key: sekme, value: aciklama) in aciklamalar.entries) {
@@ -47,10 +34,10 @@ void main() {
   }
 
   testWidgets('Deneme ekle açılır ve geri dönülür', (tester) async {
-    await ac(tester, const Size(360, 740));
+    await uygulamayiAc(tester, const Size(360, 740));
     await dokun(tester, find.text('Deneme ekle'));
     expect(
-      find.text('Denemenin bilgilerini ve sonuçlarını gir.'),
+      find.text('TYT denemenin bilgilerini ve sonuçlarını gir.'),
       findsOneWidget,
     );
 
@@ -59,7 +46,7 @@ void main() {
   });
 
   testWidgets('İlk açılış ve Kendi sınavını ekle açılır', (tester) async {
-    await ac(tester, const Size(360, 740));
+    await uygulamayiAc(tester, const Size(360, 740));
     await dokun(tester, find.text('Ayarlar'));
     await dokun(tester, find.text('İlk açılışı göster'));
     expect(find.text('Hangi sınavlara hazırlanıyorsun?'), findsOneWidget);
@@ -73,7 +60,7 @@ void main() {
   });
 
   testWidgets('Geri tuşu önce ana sayfaya döner', (tester) async {
-    await ac(tester, const Size(360, 740));
+    await uygulamayiAc(tester, const Size(360, 740));
     await dokun(tester, find.text('Grafik'));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

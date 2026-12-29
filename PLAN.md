@@ -12,6 +12,10 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 - Kaydedilen deneme o anki şablonun kopyasını saklar; şablon değişince eski netler bozulmaz.
 - Farklı sınavlar aynı grafikte gösterilmez.
 - Grafik: X deneme adı, Y net, tarihe göre sıralı.
+- Deneme kimliği rastgele UUID; telefon ve web yedekleri birleşince çakışmaz.
+- Deneme tarihi saatsiz gün olarak saklanır (2026-12-29); aynı günküler eklenme zamanına göre sıralanır.
+- Geçmiş yalnızca üst çubukta seçili sınavın denemelerini gösterir. Form açıkken sınav değişmez.
+- İleri tarihli deneme girilemez. Deneme adı zorunlu, yayın isteğe bağlı.
 
 ## Şablonlar
 Yanlış kuralı: 4 = 4 yanlış 1 doğruyu götürür, 3 = 3 yanlış 1 doğruyu götürür, 0 = götürmez.
@@ -35,7 +39,7 @@ Her adım ayrı oturumda yapılır.
 
 - [x] 1. İskelet: tema, boş ekranlar, geçişler
 - [x] 2. Şablonlar, net hesabı ve otomatik testleri
-- [ ] 3. Deneme ekleme ve kalıcı kayıt
+- [x] 3. Deneme ekleme ve kalıcı kayıt
   - Üst çubuğa sınav seçici: tüm hazır şablonları gösterir, son seçilen sınavı hatırlar
 - [ ] 4. Geçmiş: detay, düzenle, sil
 - [ ] 5. Grafik ve ana sayfa
@@ -52,4 +56,5 @@ yeniden yazılır. Tasarımla bu plan çelişirse **bu plan geçerlidir**. Bilin
 - Tasarımda ana sayfa grafiğinin X ekseninde tarih var; deneme adı olmalı.
 - Tasarım eski denemeleri güncel şablonla hesaplıyor; denemenin kendi şablon kopyası kullanılmalı.
 - KPSS'de tasarımdaki "Genel Bilgiler" dersinin adı "Güncel" olmalı.
+- Tasarımda yayın zorunlu; isteğe bağlı olmalı.
 - Yanlış kuralı 0 olan sınavlarda tasarım "net" yerine "doğru sayısı" yazıyor.

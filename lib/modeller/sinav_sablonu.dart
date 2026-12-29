@@ -7,6 +7,19 @@ class Ders {
   final String kimlik;
   final String ad;
   final int soruSayisi;
+
+  // kaydaCevir/kayittan: şablonun kopyası denemeyle birlikte saklanır.
+  Map<String, Object?> kaydaCevir() => {
+    'kimlik': kimlik,
+    'ad': ad,
+    'soruSayisi': soruSayisi,
+  };
+
+  factory Ders.kayittan(Map kayit) => Ders(
+    kayit['kimlik'] as String,
+    kayit['ad'] as String,
+    kayit['soruSayisi'] as int,
+  );
 }
 
 /// Derslerin toplandığı bölüm. Tek dersli bölümde ad, dersin adıyla aynıdır.
@@ -18,6 +31,15 @@ class Bolum {
 
   int get soruSayisi =>
       dersler.fold(0, (toplam, ders) => toplam + ders.soruSayisi);
+
+  Map<String, Object?> kaydaCevir() => {
+    'ad': ad,
+    'dersler': [for (final ders in dersler) ders.kaydaCevir()],
+  };
+
+  factory Bolum.kayittan(Map kayit) => Bolum(kayit['ad'] as String, [
+    for (final ders in kayit['dersler'] as List) Ders.kayittan(ders as Map),
+  ]);
 }
 
 /// Bir sınavın bölümlerini, derslerini ve yanlış kuralını tanımlar.
@@ -42,6 +64,23 @@ class SinavSablonu {
 
   int get soruSayisi =>
       bolumler.fold(0, (toplam, bolum) => toplam + bolum.soruSayisi);
+
+  Map<String, Object?> kaydaCevir() => {
+    'kimlik': kimlik,
+    'ad': ad,
+    'yanlisKurali': yanlisKurali,
+    'bolumler': [for (final bolum in bolumler) bolum.kaydaCevir()],
+  };
+
+  factory SinavSablonu.kayittan(Map kayit) => SinavSablonu(
+    kimlik: kayit['kimlik'] as String,
+    ad: kayit['ad'] as String,
+    yanlisKurali: kayit['yanlisKurali'] as int,
+    bolumler: [
+      for (final bolum in kayit['bolumler'] as List)
+        Bolum.kayittan(bolum as Map),
+    ],
+  );
 }
 
 /// Uygulamayla gelen sınavlar. Kaynak: PLAN.md "Şablonlar" tablosu.
