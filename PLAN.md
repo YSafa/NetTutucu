@@ -33,9 +33,11 @@ Her adım ayrı oturumda yapılır.
 - [x] 1. İskelet: tema, boş ekranlar, geçişler
 - [ ] 2. Şablonlar, net hesabı ve otomatik testleri
 - [ ] 3. Deneme ekleme ve kalıcı kayıt
+  - Üst çubuğa sınav seçici: tüm hazır şablonları gösterir, son seçilen sınavı hatırlar
 - [ ] 4. Geçmiş: detay, düzenle, sil
 - [ ] 5. Grafik ve ana sayfa
 - [ ] 6. İlk açılış, kendi sınavını ekle, ayarlar
+  - Sınav seçici yalnızca kullanıcının seçtiği sınavları gösterir
 - [ ] 7. Yedek indir / geri yükle (telefon ve web arasında da çalışmalı)
 - [ ] 8. Web'i GitHub Pages'e koyma, Android APK
 

@@ -11,13 +11,13 @@ _Son güncelleme: 2026-12-29_
 
 ## Sıradaki adım
 - `PLAN.md`'deki şablon tablosunu Dart modeline çevir; net hesabını ve testlerini yaz. Ekranlara dokunma.
+- Sınav seçici bu adımda değil: 3. adımda eklenecek (tüm hazır şablonlar, son seçilen hatırlanır); seçilen sınavlara göre süzme 6. adımda.
 
 ## Denenen ve işe yaramayanlar
 - PowerShell'den `sdkmanager "system-images;android-36;..."` — `;` işaretini .bat ayırıcı sayıyor, görüntü hata vermeden kurulmuyor. `android.exe sdk install "system-images/android-36/google_apis/x86_64"` çalışıyor.
 - Emülatör ilk denemede pencereliyken açılmadan kapandı, neden kesin değil. `-no-window` ile sorunsuz çalıştı.
 
 ## Açık sorular
-- Üst çubuktaki sınav seçici iş listesinde yok; 3. adımda eklenmesi önerildi, karar bekliyor.
 - Ücretsiz GitHub hesabında Pages özel repoda çalışmaz; 8. adımdan önce repo herkese açık yapılmalı.
 
 ## Geçici kod
