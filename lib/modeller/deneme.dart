@@ -40,9 +40,13 @@ class Deneme {
       netHesapla(sonuclar, yanlisKurali: sablon.yanlisKurali);
 
   /// Eskiden yeniye sıralar: önce tarih, aynı günse eklenme zamanı.
+  /// O da aynıysa kimlik; böylece silinip geri alınan deneme hep aynı yere
+  /// döner.
   static int sirala(Deneme a, Deneme b) {
     final gun = a.tarih.compareTo(b.tarih);
-    return gun != 0 ? gun : a.eklenmeZamani.compareTo(b.eklenmeZamani);
+    if (gun != 0) return gun;
+    final eklenme = a.eklenmeZamani.compareTo(b.eklenmeZamani);
+    return eklenme != 0 ? eklenme : a.kimlik.compareTo(b.kimlik);
   }
 
   /// Veritabanına yazılacak hali. Kimlik burada yok; kaydın anahtarıdır.

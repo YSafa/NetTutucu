@@ -49,12 +49,30 @@ class Depo extends ChangeNotifier {
     await _seciliSinavKaydi.put(_db, sablon.kimlik);
   }
 
-  /// Denemeyi kaydeder. Yazma başarısız olursa hata verir, liste değişmez.
-  Future<void> denemeEkle(Deneme deneme) async {
+  /// Kimliği verilen deneme; yoksa null.
+  Deneme? denemeBul(String? kimlik) {
+    for (final deneme in _denemeler) {
+      if (deneme.kimlik == kimlik) return deneme;
+    }
+    return null;
+  }
+
+  /// Denemeyi kaydeder: yeniyse ekler, aynı kimlikte bir deneme varsa onun
+  /// yerine geçer. Silineni geri almak da aynı denemeyi yeniden kaydetmektir.
+  /// Yazma başarısız olursa hata verir, liste değişmez.
+  Future<void> denemeKaydet(Deneme deneme) async {
     await _denemeKayitlari.record(deneme.kimlik).put(_db, deneme.kaydaCevir());
     _denemeler
+      ..removeWhere((eski) => eski.kimlik == deneme.kimlik)
       ..add(deneme)
       ..sort(Deneme.sirala);
+    notifyListeners();
+  }
+
+  /// Denemeyi siler. Yazma başarısız olursa hata verir, liste değişmez.
+  Future<void> denemeSil(Deneme deneme) async {
+    await _denemeKayitlari.record(deneme.kimlik).delete(_db);
+    _denemeler.removeWhere((eski) => eski.kimlik == deneme.kimlik);
     notifyListeners();
   }
 }

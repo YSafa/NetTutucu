@@ -55,8 +55,8 @@ void main() {
       // Telefon ve web: ikisinin de ilk kaydı aynı kimliği almamalı.
       final telefon = await bosDepo();
       final web = await bosDepo();
-      await telefon.denemeEkle(deneme('Telefon'));
-      await web.denemeEkle(deneme('Web'));
+      await telefon.denemeKaydet(deneme('Telefon'));
+      await web.denemeKaydet(deneme('Web'));
       expect(
         telefon.seciliSinavinDenemeleri.single.kimlik,
         isNot(web.seciliSinavinDenemeleri.single.kimlik),
@@ -99,7 +99,7 @@ void main() {
         ('üçüncü', 30),
         ('ilk', 10),
       ]) {
-        await depo.denemeEkle(
+        await depo.denemeKaydet(
           deneme(ad, eklenme: DateTime.utc(2026, 12, 29, 9, dakika)),
         );
       }
@@ -114,11 +114,11 @@ void main() {
 
     test('deneme tarihi, eklenme zamanından önce gelir', () async {
       final depo = await bosDepo();
-      await depo.denemeEkle(
+      await depo.denemeKaydet(
         deneme('yeni', eklenme: DateTime.utc(2026, 12, 29, 9)),
       );
       // Geçmiş tarihli deneme sonradan eklendi.
-      await depo.denemeEkle(
+      await depo.denemeKaydet(
         deneme(
           'eski',
           tarih: DateTime(2026, 12, 1),
@@ -140,7 +140,7 @@ void main() {
       expect(depo.seciliSablon.kimlik, 'tyt'); // ilk açılış
       await depo.sinavSec(sablon('lgs'));
       final eklenen = deneme('LGS 1', sinav: 'lgs');
-      await depo.denemeEkle(eklenen);
+      await depo.denemeKaydet(eklenen);
       await db.close();
 
       db = await veritabaniniFabrikadanAc(databaseFactoryIo, yol);
@@ -156,8 +156,8 @@ void main() {
 
     test('yalnızca seçili sınavın denemeleri verilir', () async {
       final depo = await bosDepo();
-      await depo.denemeEkle(deneme('TYT 1'));
-      await depo.denemeEkle(deneme('YDS 1', sinav: 'yds'));
+      await depo.denemeKaydet(deneme('TYT 1'));
+      await depo.denemeKaydet(deneme('YDS 1', sinav: 'yds'));
       expect(adlar(depo), ['TYT 1']);
       await depo.sinavSec(sablon('yds'));
       expect(adlar(depo), ['YDS 1']);

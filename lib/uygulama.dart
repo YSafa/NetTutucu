@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ekranlar/ana_iskelet.dart';
+import 'ekranlar/deneme_bulunamadi_ekrani.dart';
 import 'ekranlar/deneme_ekle_ekrani.dart';
 import 'ekranlar/ilk_acilis_ekrani.dart';
 import 'ekranlar/kendi_sinavini_ekle_ekrani.dart';
@@ -16,6 +17,11 @@ abstract final class Adresler {
   static const denemeEkle = '/deneme-ekle';
   static const ilkAcilis = '/ilk-acilis';
   static const kendiSinaviniEkle = '/kendi-sinavini-ekle';
+
+  /// Hangi denemenin düzenlendiği adreste yazar; sayfa yenilenince de bilinir.
+  static const _denemeDuzenle = '/deneme-duzenle';
+  static String denemeDuzenle(String kimlik) =>
+      '$_denemeDuzenle?kimlik=$kimlik';
 }
 
 /// Uygulamanın kökü: tema, dil ve ekran adresleri burada tanımlanır.
@@ -47,10 +53,28 @@ class NetTutucuUygulamasi extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
 
       routes: {
-        Adresler.anaIskelet: (_) => const AnaIskelet(),
+        // Adresle birlikte bir sekme gönderildiyse menü o sekmede açılır.
+        Adresler.anaIskelet: (context) => AnaIskelet(
+          ilkSekme: ModalRoute.settingsOf(context)?.arguments as int? ?? 0,
+        ),
         Adresler.denemeEkle: (_) => const DenemeEkleEkrani(),
         Adresler.ilkAcilis: (_) => const IlkAcilisEkrani(),
         Adresler.kendiSinaviniEkle: (_) => const KendiSinaviniEkleEkrani(),
+      },
+      // Yukarıdaki tabloda olmayan, içinde kimlik taşıyan adresler.
+      onGenerateRoute: (ayarlar) {
+        final adres = Uri.parse(ayarlar.name ?? '');
+        if (adres.path != Adresler._denemeDuzenle) return null;
+        return MaterialPageRoute<void>(
+          settings: ayarlar, // web'de adres çubuğunda görünsün
+          builder: (context) {
+            final deneme = DepoKapsami.oku(context)
+                .denemeBul(adres.queryParameters['kimlik']);
+            return deneme == null
+                ? const DenemeBulunamadiEkrani()
+                : DenemeEkleEkrani(duzenlenen: deneme);
+          },
+        );
       },
     );
   }

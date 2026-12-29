@@ -15,6 +15,9 @@ gösteren uygulama. Flutter ile yazılır; Android ve web'de çalışır.
 - Deneme kimliği rastgele UUID; telefon ve web yedekleri birleşince çakışmaz.
 - Deneme tarihi saatsiz gün olarak saklanır (2026-12-29); aynı günküler eklenme zamanına göre sıralanır.
 - Geçmiş yalnızca üst çubukta seçili sınavın denemelerini gösterir. Form açıkken sınav değişmez.
+- Deneme detayı Geçmiş'te satırın altında açılır; aynı anda tek deneme açık kalır.
+- Düzenlemede kimlik, sınav, eklenme zamanı ve şablon kopyası değişmez. "Bütün dersler boş" kuralı yalnızca yeni denemede geçerli.
+- Silme hemen kaydedilir; 6 saniye "Geri al" çıkar, yalnızca son silinen geri alınabilir.
 - İleri tarihli deneme girilemez. Deneme adı zorunlu, yayın isteğe bağlı.
 
 ## Şablonlar
@@ -41,7 +44,7 @@ Her adım ayrı oturumda yapılır.
 - [x] 2. Şablonlar, net hesabı ve otomatik testleri
 - [x] 3. Deneme ekleme ve kalıcı kayıt
   - Üst çubuğa sınav seçici: tüm hazır şablonları gösterir, son seçilen sınavı hatırlar
-- [ ] 4. Geçmiş: detay, düzenle, sil
+- [x] 4. Geçmiş: detay, düzenle, sil
 - [ ] 5. Grafik ve ana sayfa
 - [ ] 6. İlk açılış, kendi sınavını ekle, ayarlar
   - Sınav seçici yalnızca kullanıcının seçtiği sınavları gösterir

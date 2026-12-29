@@ -36,7 +36,7 @@ Kararların, sınav şablonlarının ve iş listesinin tamamı `PLAN.md` dosyas�
 
 ## Kalıcı kararlar
 - Ürün kararları `PLAN.md` "Kararlar" bölümünde; tasarımla çelişirse `PLAN.md` geçerli.
-- Geçişler Flutter'ın kendi Navigator'ı ile, adlı adreslerle — ek paket gerekmiyor, web'de sayfa yenilenince ekran korunuyor.
+- Geçişler Flutter'ın kendi Navigator'ı ile, adlı adreslerle — ek paket gerekmiyor, web'de sayfa yenilenince ekran korunuyor. Kimlik taşıyan adres (`/deneme-duzenle?kimlik=...`) `onGenerateRoute` içinde.
 - Veritabanı sembast — kod üretimi ve GitHub Pages'te ek dosya/başlık gerektirmiyor, iç içe kaydı doğrudan saklıyor.
 - Kayıt biçimi değişirse `veritabaniSurumu` artırılır ve `_yukselt` eski kayıtları çevirir; sürüm 1 testi değiştirilmez.
 - Veritabanı adı `net_tutucu` değiştirilmez — GitHub Pages'teki projeler tarayıcı deposunu paylaşıyor.

@@ -18,6 +18,9 @@ class DersSonucu {
   final int dogru;
   final int yanlis;
 
+  /// Cevaplanmamış soru sayısı.
+  int get bos => ders.soruSayisi - dogru - yanlis;
+
   /// Sayılar geçersizse [GecersizSonucHatasi] verir.
   void denetle() {
     if (dogru < 0 || yanlis < 0) {

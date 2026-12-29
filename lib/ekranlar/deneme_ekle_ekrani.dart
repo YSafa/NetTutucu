@@ -12,12 +12,20 @@ import '../veri/kimlik.dart';
 
 /// Bir dersin doğru ve yanlış kutuları.
 class _DersGirdisi {
-  _DersGirdisi(this.ders);
+  /// Kutular [ilk] sonuçla dolu gelir; yeni denemede hepsi 0'dır.
+  _DersGirdisi(this._ilk)
+    : dogru = TextEditingController(text: _sayiMetni(_ilk.dogru)),
+      yanlis = TextEditingController(text: _sayiMetni(_ilk.yanlis));
 
-  final Ders ders;
-  final dogru = TextEditingController();
-  final yanlis = TextEditingController();
+  final DersSonucu _ilk;
+  final TextEditingController dogru;
+  final TextEditingController yanlis;
   final odak = FocusNode();
+
+  Ders get ders => _ilk.ders;
+
+  /// 0 boş kutu olarak gösterilir ki silmeden doğrudan yazılabilsin.
+  static String _sayiMetni(int sayi) => sayi == 0 ? '' : '$sayi';
 
   bool get bos => dogru.text.isEmpty && yanlis.text.isEmpty;
 
@@ -27,6 +35,9 @@ class _DersGirdisi {
     dogru: int.tryParse(dogru.text) ?? 0,
     yanlis: int.tryParse(yanlis.text) ?? 0,
   );
+
+  /// Sayılar ilk halinden farklı mı? Boş kutu ile 0 aynı sayılır.
+  bool get degisti => sonuc.dogru != _ilk.dogru || sonuc.yanlis != _ilk.yanlis;
 
   /// Sayılar geçersizse kullanıcıya gösterilecek hata, geçerliyse null.
   String? get hata {
@@ -45,25 +56,43 @@ class _DersGirdisi {
   }
 }
 
-/// Seçili sınav için yeni deneme girme formu.
+/// Deneme formu: seçili sınav için yeni deneme ekler veya [duzenlenen]
+/// denemeyi düzenler.
 class DenemeEkleEkrani extends StatefulWidget {
-  const DenemeEkleEkrani({super.key});
+  const DenemeEkleEkrani({super.key, this.duzenlenen});
+
+  /// Verilmezse yeni deneme eklenir.
+  final Deneme? duzenlenen;
 
   @override
   State<DenemeEkleEkrani> createState() => _DenemeEkleEkraniState();
 }
 
 class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
-  final _ad = TextEditingController();
+  late final Deneme? _duzenlenen = widget.duzenlenen;
+
+  late final _ad = TextEditingController(text: _duzenlenen?.ad);
   final _adOdagi = FocusNode();
-  final _yayin = TextEditingController();
-  final DateTime _ilkTarih = DateUtils.dateOnly(DateTime.now());
+  late final _yayin = TextEditingController(text: _duzenlenen?.yayin);
+  final DateTime _bugun = DateUtils.dateOnly(DateTime.now());
+  late final DateTime _ilkTarih = switch (_duzenlenen?.tarih) {
+    null => _bugun,
+    final gun => DateTime(gun.year, gun.month, gun.day),
+  };
   late DateTime _tarih = _ilkTarih;
 
-  // Sınav form açılırken belirlenir ve form boyunca değişmez.
-  late final SinavSablonu _sablon = DepoKapsami.oku(context).seciliSablon;
+  // Sınav form açılırken belirlenir ve form boyunca değişmez. Düzenlemede
+  // güncel şablon değil, denemenin içinde saklanan kopya kullanılır.
+  late final SinavSablonu _sablon =
+      _duzenlenen?.sablon ?? DepoKapsami.oku(context).seciliSablon;
   late final Map<String, _DersGirdisi> _girdiler = {
-    for (final ders in _sablon.dersler) ders.kimlik: _DersGirdisi(ders),
+    for (final sonuc
+        in _duzenlenen?.sonuclar ??
+            [
+              for (final ders in _sablon.dersler)
+                DersSonucu(ders, dogru: 0, yanlis: 0),
+            ])
+      sonuc.ders.kimlik: _DersGirdisi(sonuc),
   };
 
   /// Kaydet'e en az bir kez basıldı mı? Boş alan uyarıları ondan önce çıkmaz.
@@ -71,16 +100,20 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
   bool _kaydediliyor = false;
 
   bool get _adBos => _ad.text.trim().isEmpty;
-  bool get _derslerBos => _girdiler.values.every((girdi) => girdi.bos);
+
+  /// Yeni denemede en az bir kutu doldurulmalı. Düzenlemede aranmaz: hepsi 0
+  /// olan kayıtlı bir denemenin adı veya tarihi de düzeltilebilmeli.
+  bool get _sonucEksik =>
+      _duzenlenen == null && _girdiler.values.every((girdi) => girdi.bos);
   bool get _dersHatasiVar =>
       _girdiler.values.any((girdi) => girdi.hata != null);
 
   /// Formda kaybolacak bir bilgi var mı?
   bool get _degisti =>
-      _ad.text.isNotEmpty ||
-      _yayin.text.isNotEmpty ||
+      _ad.text != (_duzenlenen?.ad ?? '') ||
+      _yayin.text != (_duzenlenen?.yayin ?? '') ||
       _tarih != _ilkTarih ||
-      !_derslerBos;
+      _girdiler.values.any((girdi) => girdi.degisti);
 
   @override
   void dispose() {
@@ -105,7 +138,9 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
       context: context,
       initialDate: _tarih,
       firstDate: DateTime(2000),
-      lastDate: _ilkTarih, // ileri tarihli deneme olmaz
+      // İleri tarihli deneme olmaz. Cihazın saati geri alınmışsa kayıtlı tarih
+      // bugünden ileride olabilir; takvim o zaman kayıtlı tarihe kadar açılır.
+      lastDate: _ilkTarih.isAfter(_bugun) ? _ilkTarih : _bugun,
     );
     if (secilen == null || !mounted) return;
     _tarih = secilen;
@@ -118,7 +153,11 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Formdan çıkılsın mı?'),
-        content: const Text('Girdiğin bilgiler kaydedilmeyecek.'),
+        content: Text(
+          _duzenlenen == null
+              ? 'Girdiğin bilgiler kaydedilmeyecek.'
+              : 'Yaptığın değişiklikler kaydedilmeyecek.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -142,20 +181,21 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
     for (final girdi in _girdiler.values) {
       if (girdi.hata != null) return girdi.odak.requestFocus();
     }
-    if (_derslerBos) return;
+    if (_sonucEksik) return;
 
     final depo = DepoKapsami.oku(context);
     final mesajlar = ScaffoldMessenger.of(context);
     final yayin = _yayin.text.trim();
     setState(() => _kaydediliyor = true);
     try {
-      await depo.denemeEkle(
+      await depo.denemeKaydet(
         Deneme(
-          kimlik: yeniKimlik(),
+          // Düzenlemede kimlik ve eklenme zamanı aynı kalır.
+          kimlik: _duzenlenen?.kimlik ?? yeniKimlik(),
           ad: _ad.text.trim(),
           yayin: yayin.isEmpty ? null : yayin,
           tarih: _tarih,
-          eklenmeZamani: DateTime.now(),
+          eklenmeZamani: _duzenlenen?.eklenmeZamani ?? DateTime.now(),
           sablon: _sablon,
           sonuclar: [for (final girdi in _girdiler.values) girdi.sonuc],
         ),
@@ -171,14 +211,20 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
       return;
     }
     if (!mounted) return;
-    mesajlar.showSnackBar(const SnackBar(content: Text('Deneme kaydedildi.')));
+    mesajlar.showSnackBar(
+      SnackBar(
+        content: Text(
+          _duzenlenen == null ? 'Deneme kaydedildi.' : 'Deneme güncellendi.',
+        ),
+      ),
+    );
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_degisti,
+      canPop: !_degisti && !_kaydediliyor,
       onPopInvokedWithResult: (kapandi, _) {
         // Kayıt sürerken çıkış sorulmaz; bitince form kendiliğinden kapanır.
         if (!kapandi && !_kaydediliyor) _cikisiSor();
@@ -187,8 +233,10 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
         // Geri düğmesini AppBar kendiliğinden ekler.
         appBar: AppBar(),
         body: Sayfa(
-          baslik: 'Deneme ekle',
-          aciklama: '${_sablon.ad} denemenin bilgilerini ve sonuçlarını gir.',
+          baslik: _duzenlenen == null ? 'Deneme ekle' : 'Denemeyi düzenle',
+          aciklama:
+              '${_sablon.ad} denemenin bilgilerini ve sonuçlarını '
+              '${_duzenlenen == null ? 'gir' : 'güncelle'}.',
           icerik: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -435,7 +483,7 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
                   '${_sablon.soruSayisi} soru',
                   style: TextStyle(color: renkler.onSurfaceVariant),
                 ),
-                if (_denendi && _derslerBos)
+                if (_denendi && _sonucEksik)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
@@ -463,7 +511,11 @@ class _DenemeEkleEkraniState extends State<DenemeEkleEkrani> {
                   // eklemesin.
                   onPressed: _kaydediliyor ? null : _kaydet,
                   icon: const Icon(Icons.check),
-                  label: const Text('Denemeyi kaydet'),
+                  label: Text(
+                    _duzenlenen == null
+                        ? 'Denemeyi kaydet'
+                        : 'Değişiklikleri kaydet',
+                  ),
                 ),
               ],
             ),

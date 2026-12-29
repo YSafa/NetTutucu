@@ -35,6 +35,9 @@ const acikRenkler = ColorScheme(
   onSurfaceVariant: Color(0xFF625E50),
   outline: Color(0xFF625E50),
   outlineVariant: Color(0xFFE9E6DC),
+  // Alttaki koyu mesajın düğmesi ("Geri al"). Verilmezse o da koyu olur ve
+  // görünmez. Koyu temada mesaj açık renk olduğu için gerekmiyor.
+  inversePrimary: Color(0xFFFFCD47),
 );
 
 const koyuRenkler = ColorScheme(

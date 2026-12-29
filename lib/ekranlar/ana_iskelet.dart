@@ -20,7 +20,12 @@ const List<_Sekme> _sekmeler = [
 /// Dört ana ekranı ve aralarında geçişi sağlayan menüyü tutar.
 /// Telefonda menü altta, geniş ekranda soldadır.
 class AnaIskelet extends StatefulWidget {
-  const AnaIskelet({super.key});
+  const AnaIskelet({super.key, this.ilkSekme = 0});
+
+  /// "Geçmiş'e dön" gibi düğmeler menüyü bu sekmede açar.
+  static const gecmisSekmesi = 1;
+
+  final int ilkSekme;
 
   @override
   State<AnaIskelet> createState() => _AnaIskeletState();
@@ -30,7 +35,7 @@ class _AnaIskeletState extends State<AnaIskelet> {
   /// Bu genişlikten (piksel) itibaren sol menü gösterilir.
   static const _genisEkranSiniri = 1024;
 
-  int _secili = 0;
+  late int _secili = widget.ilkSekme;
 
   void _sec(int sira) => setState(() => _secili = sira);
 
